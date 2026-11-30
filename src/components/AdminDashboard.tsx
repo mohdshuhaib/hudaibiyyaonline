@@ -2,21 +2,19 @@
 
 import React, { useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import Papa from "papaparse";
 import {
   Camera,
   Check,
   Clock,
-  Download,
   Edit3,
   FileSpreadsheet,
+  FileText,
   ImageOff,
   Loader2,
   LogOut,
   Printer,
   Search,
   Trash2,
-  Upload,
   User,
   Users,
   X,
@@ -24,12 +22,27 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import {
+  ABROAD_REGION_OPTIONS,
+  BLOOD_GROUPS,
   formatPermanentAddress,
+  GENERAL_EDUCATION_OPTIONS,
   HOUSE_STATUS_OPTIONS,
+  ISLAMIC_QUALIFICATION_OPTIONS,
   KERALA_DISTRICTS,
+  MARITAL_STATUS_OPTIONS,
+  PROFESSION_OPTIONS,
   SHAIKHUNA_CONNECTION_OPTIONS,
 } from "@/lib/constants";
-import type { Member, MemberStatus } from "@/types/member";
+import {
+  exportMembersToExcel,
+  exportMembersToPdf,
+} from "@/lib/export-utils";
+import type {
+  ChildDetail,
+  Member,
+  MemberStatus,
+  VarisDetail,
+} from "@/types/member";
 import PhotoCropperModal from "./PhotoCropperModal";
 import { TrustLogo } from "./TrustBrand";
 
@@ -62,16 +75,6 @@ export default function AdminDashboard({
   const [photoTargetMember, setPhotoTargetMember] = useState<Member | null>(null);
   const [rawCropImage, setRawCropImage] = useState<string | null>(null);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
-
-  // CSV Import modal
-  const [showCsvModal, setShowCsvModal] = useState(false);
-  const [csvImporting, setCsvImporting] = useState(false);
-  const [csvResult, setCsvResult] = useState<{
-    insertedCount: number;
-    skippedCount: number;
-    skipped: { row: number; phone: string; reason: string }[];
-  } | null>(null);
-  const [csvError, setCsvError] = useState<string | null>(null);
 
   // Stats
   const stats = useMemo(() => {
@@ -265,127 +268,32 @@ export default function AdminDashboard({
     }
   };
 
-  const handleExportCsv = () => {
-    const exportRows = members.map((m) => ({
-      membership_id: m.membership_id ?? "",
-      status: m.status,
-      full_name: m.full_name,
-      fathers_name: m.fathers_name,
-      dob: m.dob,
-      blood_group: m.blood_group ?? "",
-      marital_status: m.marital_status ?? "",
-      phone: m.phone,
-      whatsapp: m.whatsapp,
-      email: m.email ?? "",
-      wife_name: m.wife_name ?? "",
-      children_count: m.children_count ?? 0,
-      nominee_name: m.nominee_name ?? "",
-      nominee_relation: m.nominee_relation ?? "",
-      nominee_phone: m.nominee_phone ?? "",
-      varis_count: m.varis_count ?? 0,
-      islamic_qualification: (m.islamic_qualification ?? []).join("; "),
-      general_education: m.general_education,
-      profession: m.profession,
-      residence_type: m.residence_type,
-      current_region: m.current_region,
-      current_address: m.current_address,
-      house_name: m.house_name,
-      place_po: m.place_po,
-      post_office: m.post_office ?? "",
-      district: m.district,
-      pincode: m.pincode,
-      house_status: m.house_status ?? "",
-      shaikhuna_connection: m.shaikhuna_connection ?? "",
-      shaikhuna_lineage: m.shaikhuna_lineage ?? "",
-      study_from_year: m.study_from_year ?? "",
-      study_to_year: m.study_to_year ?? "",
-      subscription_type: m.subscription_type,
-      subscription_amount: m.subscription_amount,
-      validity_date: m.validity_date,
-      photo_url: m.photo_url ?? "",
-    }));
-
-    const csv = Papa.unparse(exportRows);
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `hudaibiyya-members-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
-  const handleDownloadSampleCsv = () => {
-    const sample = [
-      {
-        membership_id: "HUD-0001",
-        full_name: "Muhammed Ali K",
-        fathers_name: "Abdurahman K",
-        dob: "1985-05-15",
-        blood_group: "O+",
-        marital_status: "Married",
-        phone: "+919876543210",
-        whatsapp: "+919876543210",
-        islamic_qualification: "Madrasa (6-10); Hafiz",
-        general_education: "Bachelor's Degree",
-        profession: "Business / Self-Employed",
-        residence_type: "Abroad",
-        current_region: "UAE - Dubai",
-        current_address: "Deira, Dubai, UAE",
-        house_name: "Madeena Manzil",
-        place_po: "Perunguzhi",
-        post_office: "Perunguzhi PO",
-        district: "Thiruvananthapuram",
-        pincode: "695305",
-        subscription_type: "Maasavari",
-        subscription_amount: "500",
-        validity_date: "2028-12-31",
-      },
-    ];
-    const csv = Papa.unparse(sample);
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "hudaibiyya-sample-import.csv";
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
-  const handleCsvFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setCsvError(null);
-    setCsvResult(null);
-    setCsvImporting(true);
-
-    Papa.parse(file, {
-      header: true,
-      skipEmptyLines: true,
-      complete: async (results) => {
-        try {
-          const res = await fetch("/api/admin/members/import", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ rows: results.data }),
-          });
-          const json = await res.json();
-          if (!res.ok) throw new Error(json.error || "Import failed");
-          setCsvResult(json);
-          // Reload page to get fresh sorted list
-          window.location.reload();
-        } catch (err) {
-          setCsvError(err instanceof Error ? err.message : "CSV import failed");
-        } finally {
-          setCsvImporting(false);
-        }
-      },
-      error: (err) => {
-        setCsvError(err.message);
-        setCsvImporting(false);
-      },
+  const handleEditChildrenCount = (count: number) => {
+    if (!editingMember) return;
+    const current = editingMember.children_details ?? [];
+    const next: ChildDetail[] = [];
+    for (let i = 0; i < count; i++) {
+      next.push(current[i] ?? { relation: "Son", name: "", dob: "" });
+    }
+    setEditingMember({
+      ...editingMember,
+      children_count: count,
+      children_details: next,
     });
-    e.target.value = "";
+  };
+
+  const handleEditVarisCount = (count: number) => {
+    if (!editingMember) return;
+    const current = editingMember.varis_details ?? [];
+    const next: VarisDetail[] = [];
+    for (let i = 0; i < count; i++) {
+      next.push(current[i] ?? { name: "", relation: "", qualification: "" });
+    }
+    setEditingMember({
+      ...editingMember,
+      varis_count: count,
+      varis_details: next,
+    });
   };
 
   return (
@@ -503,23 +411,19 @@ export default function AdminDashboard({
             <div className="flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
-                onClick={() => {
-                  setCsvResult(null);
-                  setCsvError(null);
-                  setShowCsvModal(true);
-                }}
-                className="inline-flex items-center gap-2 rounded-xl border border-blue-300 bg-blue-50 px-3.5 py-2.5 text-sm font-semibold text-blue-800 hover:bg-blue-100 transition"
+                onClick={() => exportMembersToExcel(filteredMembers)}
+                className="inline-flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-3.5 py-2.5 text-sm font-semibold text-emerald-800 hover:bg-emerald-100 transition"
               >
-                <Upload className="w-4 h-4" />
-                <span>Bulk CSV Import</span>
+                <FileSpreadsheet className="w-4 h-4" />
+                <span>Export Excel (.xlsx)</span>
               </button>
               <button
                 type="button"
-                onClick={handleExportCsv}
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
+                onClick={() => exportMembersToPdf(filteredMembers)}
+                className="inline-flex items-center gap-2 rounded-xl border border-blue-300 bg-blue-50 px-3.5 py-2.5 text-sm font-semibold text-blue-800 hover:bg-blue-100 transition"
               >
-                <Download className="w-4 h-4" />
-                <span>Export All CSV</span>
+                <FileText className="w-4 h-4" />
+                <span>Export PDF</span>
               </button>
             </div>
           </div>
@@ -746,11 +650,11 @@ export default function AdminDashboard({
         </div>
       </main>
 
-      {/* Edit Member Modal */}
+      {/* Edit Member Modal (All Form Fields) */}
       {editingMember && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 p-4">
-          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white shadow-2xl border border-slate-200">
-            <div className="flex items-center justify-between bg-blue-950 text-white px-5 py-4 sticky top-0">
+          <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white shadow-2xl border border-slate-200">
+            <div className="flex items-center justify-between bg-blue-950 text-white px-5 py-4 sticky top-0 z-10">
               <h3 className="font-bold">
                 Edit Member {editingMember.membership_id ?? "(Pending)"}
               </h3>
@@ -763,286 +667,798 @@ export default function AdminDashboard({
               </button>
             </div>
 
-            <form onSubmit={handleSaveEdit} className="p-5 space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
-                    Full Name
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={editingMember.full_name}
-                    onChange={(e) =>
-                      setEditingMember({ ...editingMember, full_name: e.target.value })
-                    }
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                  />
+            <form onSubmit={handleSaveEdit} className="p-5 space-y-6">
+              {/* 1. Personal & Family */}
+              <div className="space-y-3">
+                <p className="text-xs font-bold uppercase tracking-wider text-blue-800 border-b border-slate-100 pb-1.5">
+                  Personal &amp; Family Details
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Full Name
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={editingMember.full_name}
+                      onChange={(e) =>
+                        setEditingMember({ ...editingMember, full_name: e.target.value })
+                      }
+                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Father&apos;s Name
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={editingMember.fathers_name}
+                      onChange={(e) =>
+                        setEditingMember({
+                          ...editingMember,
+                          fathers_name: e.target.value,
+                        })
+                      }
+                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Date of Birth
+                    </label>
+                    <input
+                      type="date"
+                      required
+                      value={editingMember.dob}
+                      onChange={(e) =>
+                        setEditingMember({ ...editingMember, dob: e.target.value })
+                      }
+                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Blood Group
+                    </label>
+                    <select
+                      value={editingMember.blood_group ?? ""}
+                      onChange={(e) =>
+                        setEditingMember({
+                          ...editingMember,
+                          blood_group: e.target.value || null,
+                        })
+                      }
+                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+                    >
+                      <option value="">Select</option>
+                      {BLOOD_GROUPS.map((bg) => (
+                        <option key={bg} value={bg}>
+                          {bg}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Marital Status
+                    </label>
+                    <select
+                      value={editingMember.marital_status ?? ""}
+                      onChange={(e) => {
+                        const val = e.target.value || null;
+                        setEditingMember({
+                          ...editingMember,
+                          marital_status: val,
+                          ...(val !== "Married"
+                            ? { wife_name: null, children_count: 0, children_details: [] }
+                            : {}),
+                        });
+                      }}
+                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+                    >
+                      <option value="">Select</option>
+                      {MARITAL_STATUS_OPTIONS.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.value}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  {editingMember.marital_status === "Married" && (
+                    <>
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-600 mb-1">
+                          Wife&apos;s Name
+                        </label>
+                        <input
+                          type="text"
+                          value={editingMember.wife_name ?? ""}
+                          onChange={(e) =>
+                            setEditingMember({
+                              ...editingMember,
+                              wife_name: e.target.value,
+                            })
+                          }
+                          className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-600 mb-1">
+                          Number of Children
+                        </label>
+                        <select
+                          value={editingMember.children_count ?? 0}
+                          onChange={(e) =>
+                            handleEditChildrenCount(Number(e.target.value))
+                          }
+                          className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+                        >
+                          {Array.from({ length: 11 }, (_, i) => (
+                            <option key={i} value={i}>
+                              {i}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </>
+                  )}
                 </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
-                    Father&apos;s Name
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={editingMember.fathers_name}
-                    onChange={(e) =>
-                      setEditingMember({
-                        ...editingMember,
-                        fathers_name: e.target.value,
-                      })
-                    }
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                  />
+
+                {editingMember.marital_status === "Married" &&
+                  (editingMember.children_details?.length ?? 0) > 0 && (
+                    <div className="space-y-2 rounded-xl bg-slate-50 border border-slate-200 p-3">
+                      <p className="text-xs font-semibold text-slate-700">
+                        Children Details
+                      </p>
+                      {(editingMember.children_details ?? []).map((child, idx) => (
+                        <div
+                          key={idx}
+                          className="grid grid-cols-1 sm:grid-cols-3 gap-2"
+                        >
+                          <select
+                            value={child.relation}
+                            onChange={(e) => {
+                              const next = [...(editingMember.children_details ?? [])];
+                              next[idx] = {
+                                ...next[idx],
+                                relation: e.target.value as "Son" | "Daughter",
+                              };
+                              setEditingMember({
+                                ...editingMember,
+                                children_details: next,
+                              });
+                            }}
+                            className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white"
+                          >
+                            <option value="Son">Son</option>
+                            <option value="Daughter">Daughter</option>
+                          </select>
+                          <input
+                            type="text"
+                            value={child.name}
+                            placeholder="Name"
+                            onChange={(e) => {
+                              const next = [...(editingMember.children_details ?? [])];
+                              next[idx] = { ...next[idx], name: e.target.value };
+                              setEditingMember({
+                                ...editingMember,
+                                children_details: next,
+                              });
+                            }}
+                            className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                          />
+                          <input
+                            type="date"
+                            value={child.dob}
+                            onChange={(e) => {
+                              const next = [...(editingMember.children_details ?? [])];
+                              next[idx] = { ...next[idx], dob: e.target.value };
+                              setEditingMember({
+                                ...editingMember,
+                                children_details: next,
+                              });
+                            }}
+                            className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  )}
+              </div>
+
+              {/* 2. Nominee & Varis */}
+              <div className="space-y-3">
+                <p className="text-xs font-bold uppercase tracking-wider text-blue-800 border-b border-slate-100 pb-1.5">
+                  Nominee &amp; Varis (Legal Heirs)
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Nominee Name
+                    </label>
+                    <input
+                      type="text"
+                      value={editingMember.nominee_name ?? ""}
+                      onChange={(e) =>
+                        setEditingMember({
+                          ...editingMember,
+                          nominee_name: e.target.value,
+                        })
+                      }
+                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Nominee Relation
+                    </label>
+                    <input
+                      type="text"
+                      value={editingMember.nominee_relation ?? ""}
+                      onChange={(e) =>
+                        setEditingMember({
+                          ...editingMember,
+                          nominee_relation: e.target.value,
+                        })
+                      }
+                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Nominee Phone
+                    </label>
+                    <input
+                      type="text"
+                      value={editingMember.nominee_phone ?? ""}
+                      onChange={(e) =>
+                        setEditingMember({
+                          ...editingMember,
+                          nominee_phone: e.target.value,
+                        })
+                      }
+                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Number of Varis
+                    </label>
+                    <select
+                      value={editingMember.varis_count ?? 0}
+                      onChange={(e) => handleEditVarisCount(Number(e.target.value))}
+                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+                    >
+                      {Array.from({ length: 11 }, (_, i) => (
+                        <option key={i} value={i}>
+                          {i}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
-                    Phone
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={editingMember.phone}
-                    onChange={(e) =>
-                      setEditingMember({ ...editingMember, phone: e.target.value })
-                    }
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
-                    WhatsApp
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={editingMember.whatsapp}
-                    onChange={(e) =>
-                      setEditingMember({ ...editingMember, whatsapp: e.target.value })
-                    }
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
-                    Date of Birth
-                  </label>
-                  <input
-                    type="date"
-                    required
-                    value={editingMember.dob}
-                    onChange={(e) =>
-                      setEditingMember({ ...editingMember, dob: e.target.value })
-                    }
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
-                    Validity Date
-                  </label>
-                  <input
-                    type="date"
-                    required
-                    value={editingMember.validity_date}
-                    onChange={(e) =>
-                      setEditingMember({
-                        ...editingMember,
-                        validity_date: e.target.value,
-                      })
-                    }
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
-                    Home Name
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={editingMember.house_name}
-                    onChange={(e) =>
-                      setEditingMember({ ...editingMember, house_name: e.target.value })
-                    }
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
-                    Correct Place
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={editingMember.place_po}
-                    onChange={(e) =>
-                      setEditingMember({ ...editingMember, place_po: e.target.value })
-                    }
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
-                    Post Office
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={editingMember.post_office ?? ""}
-                    onChange={(e) =>
-                      setEditingMember({ ...editingMember, post_office: e.target.value })
-                    }
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
-                    District
-                  </label>
-                  <select
-                    value={editingMember.district}
-                    onChange={(e) =>
-                      setEditingMember({ ...editingMember, district: e.target.value })
-                    }
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
-                  >
-                    {KERALA_DISTRICTS.map((d) => (
-                      <option key={d.value} value={d.value}>
-                        {d.value}
-                      </option>
+
+                {(editingMember.varis_details?.length ?? 0) > 0 && (
+                  <div className="space-y-2 rounded-xl bg-slate-50 border border-slate-200 p-3">
+                    <p className="text-xs font-semibold text-slate-700">
+                      Varis Details
+                    </p>
+                    {(editingMember.varis_details ?? []).map((v, idx) => (
+                      <div
+                        key={idx}
+                        className="grid grid-cols-1 sm:grid-cols-3 gap-2"
+                      >
+                        <input
+                          type="text"
+                          value={v.name}
+                          placeholder="Name"
+                          onChange={(e) => {
+                            const next = [...(editingMember.varis_details ?? [])];
+                            next[idx] = { ...next[idx], name: e.target.value };
+                            setEditingMember({
+                              ...editingMember,
+                              varis_details: next,
+                            });
+                          }}
+                          className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                        />
+                        <input
+                          type="text"
+                          value={v.relation}
+                          placeholder="Relation"
+                          onChange={(e) => {
+                            const next = [...(editingMember.varis_details ?? [])];
+                            next[idx] = { ...next[idx], relation: e.target.value };
+                            setEditingMember({
+                              ...editingMember,
+                              varis_details: next,
+                            });
+                          }}
+                          className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                        />
+                        <textarea
+                          rows={1}
+                          value={v.qualification}
+                          placeholder="Qualification"
+                          onChange={(e) => {
+                            const next = [...(editingMember.varis_details ?? [])];
+                            next[idx] = {
+                              ...next[idx],
+                              qualification: e.target.value,
+                            };
+                            setEditingMember({
+                              ...editingMember,
+                              varis_details: next,
+                            });
+                          }}
+                          className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                        />
+                      </div>
                     ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
-                    PIN
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={editingMember.pincode}
-                    onChange={(e) =>
-                      setEditingMember({ ...editingMember, pincode: e.target.value })
-                    }
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
-                    Current Region
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={editingMember.current_region}
-                    onChange={(e) =>
-                      setEditingMember({
-                        ...editingMember,
-                        current_region: e.target.value,
-                      })
-                    }
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
-                    Subscription Type
-                  </label>
-                  <select
-                    value={editingMember.subscription_type}
-                    onChange={(e) =>
-                      setEditingMember({
-                        ...editingMember,
-                        subscription_type: e.target.value as "Maasavari",
-                      })
-                    }
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
-                  >
-                    <option value="Maasavari">Maasavari</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
-                    Email
-                  </label>
-                  <input
-                    type="email"
-                    value={editingMember.email ?? ""}
-                    onChange={(e) =>
-                      setEditingMember({
-                        ...editingMember,
-                        email: e.target.value,
-                      })
-                    }
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
-                    House Status
-                  </label>
-                  <select
-                    value={editingMember.house_status ?? ""}
-                    onChange={(e) =>
-                      setEditingMember({
-                        ...editingMember,
-                        house_status: e.target.value,
-                      })
-                    }
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
-                  >
-                    <option value="">Select</option>
-                    {HOUSE_STATUS_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.value}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
-                    Connection with Shaikhuna
-                  </label>
-                  <select
-                    value={editingMember.shaikhuna_connection ?? ""}
-                    onChange={(e) =>
-                      setEditingMember({
-                        ...editingMember,
-                        shaikhuna_connection: e.target.value,
-                      })
-                    }
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
-                  >
-                    <option value="">Select</option>
-                    {SHAIKHUNA_CONNECTION_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.value}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
-                    Subscription Amount
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={editingMember.subscription_amount}
-                    onChange={(e) =>
-                      setEditingMember({
-                        ...editingMember,
-                        subscription_amount: e.target.value,
-                      })
-                    }
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                  />
+                  </div>
+                )}
+              </div>
+
+              {/* 3. Contact */}
+              <div className="space-y-3">
+                <p className="text-xs font-bold uppercase tracking-wider text-blue-800 border-b border-slate-100 pb-1.5">
+                  Contact Details
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Phone
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={editingMember.phone}
+                      onChange={(e) =>
+                        setEditingMember({ ...editingMember, phone: e.target.value })
+                      }
+                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      WhatsApp
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={editingMember.whatsapp}
+                      onChange={(e) =>
+                        setEditingMember({
+                          ...editingMember,
+                          whatsapp: e.target.value,
+                        })
+                      }
+                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Email
+                    </label>
+                    <input
+                      type="email"
+                      value={editingMember.email ?? ""}
+                      onChange={(e) =>
+                        setEditingMember({
+                          ...editingMember,
+                          email: e.target.value,
+                        })
+                      }
+                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    />
+                  </div>
                 </div>
               </div>
 
-              <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
+              {/* 4. Education & Profession */}
+              <div className="space-y-3">
+                <p className="text-xs font-bold uppercase tracking-wider text-blue-800 border-b border-slate-100 pb-1.5">
+                  Education &amp; Profession
+                </p>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+                    Islamic Qualifications
+                  </label>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {ISLAMIC_QUALIFICATION_OPTIONS.map((opt) => {
+                      const list = editingMember.islamic_qualification ?? [];
+                      const checked = list.includes(opt.value);
+                      return (
+                        <label
+                          key={opt.value}
+                          className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => {
+                              const next = checked
+                                ? list.filter((i) => i !== opt.value)
+                                : [...list, opt.value];
+                              setEditingMember({
+                                ...editingMember,
+                                islamic_qualification: next,
+                              });
+                            }}
+                            className="rounded border-slate-300 text-blue-700"
+                          />
+                          <span>{opt.value}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      General Education
+                    </label>
+                    <select
+                      value={editingMember.general_education}
+                      onChange={(e) =>
+                        setEditingMember({
+                          ...editingMember,
+                          general_education: e.target.value,
+                        })
+                      }
+                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+                    >
+                      {GENERAL_EDUCATION_OPTIONS.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.value}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Profession
+                    </label>
+                    <select
+                      value={editingMember.profession}
+                      onChange={(e) =>
+                        setEditingMember({
+                          ...editingMember,
+                          profession: e.target.value,
+                        })
+                      }
+                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+                    >
+                      {PROFESSION_OPTIONS.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.value}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              {/* 5. Address & Residence */}
+              <div className="space-y-3">
+                <p className="text-xs font-bold uppercase tracking-wider text-blue-800 border-b border-slate-100 pb-1.5">
+                  Address &amp; Residence
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Home Name
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={editingMember.house_name}
+                      onChange={(e) =>
+                        setEditingMember({
+                          ...editingMember,
+                          house_name: e.target.value,
+                        })
+                      }
+                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Correct Place
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={editingMember.place_po}
+                      onChange={(e) =>
+                        setEditingMember({
+                          ...editingMember,
+                          place_po: e.target.value,
+                        })
+                      }
+                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Post Office
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={editingMember.post_office ?? ""}
+                      onChange={(e) =>
+                        setEditingMember({
+                          ...editingMember,
+                          post_office: e.target.value,
+                        })
+                      }
+                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      District
+                    </label>
+                    <select
+                      value={editingMember.district}
+                      onChange={(e) =>
+                        setEditingMember({
+                          ...editingMember,
+                          district: e.target.value,
+                        })
+                      }
+                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+                    >
+                      {KERALA_DISTRICTS.map((d) => (
+                        <option key={d.value} value={d.value}>
+                          {d.value}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      PIN
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={editingMember.pincode}
+                      onChange={(e) =>
+                        setEditingMember({
+                          ...editingMember,
+                          pincode: e.target.value,
+                        })
+                      }
+                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      House Status
+                    </label>
+                    <select
+                      value={editingMember.house_status ?? ""}
+                      onChange={(e) =>
+                        setEditingMember({
+                          ...editingMember,
+                          house_status: e.target.value || null,
+                        })
+                      }
+                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+                    >
+                      <option value="">Select</option>
+                      {HOUSE_STATUS_OPTIONS.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.value}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Residence Type
+                    </label>
+                    <select
+                      value={editingMember.residence_type}
+                      onChange={(e) => {
+                        const val = e.target.value as "Naatil" | "Abroad";
+                        setEditingMember({
+                          ...editingMember,
+                          residence_type: val,
+                          current_region: val === "Naatil" ? "Kerala" : "UAE",
+                        });
+                      }}
+                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+                    >
+                      <option value="Naatil">In India</option>
+                      <option value="Abroad">Abroad</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Current Region
+                    </label>
+                    {editingMember.residence_type === "Abroad" ? (
+                      <select
+                        value={editingMember.current_region}
+                        onChange={(e) =>
+                          setEditingMember({
+                            ...editingMember,
+                            current_region: e.target.value,
+                          })
+                        }
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+                      >
+                        {ABROAD_REGION_OPTIONS.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.value}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input
+                        type="text"
+                        value={editingMember.current_region}
+                        onChange={(e) =>
+                          setEditingMember({
+                            ...editingMember,
+                            current_region: e.target.value,
+                          })
+                        }
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                      />
+                    )}
+                  </div>
+                  <div className="sm:col-span-3">
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Current Address
+                    </label>
+                    <textarea
+                      rows={2}
+                      required
+                      value={editingMember.current_address}
+                      onChange={(e) =>
+                        setEditingMember({
+                          ...editingMember,
+                          current_address: e.target.value,
+                        })
+                      }
+                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* 6. Connection with Shaikhuna & Subscription */}
+              <div className="space-y-3">
+                <p className="text-xs font-bold uppercase tracking-wider text-blue-800 border-b border-slate-100 pb-1.5">
+                  Connection with Shaikhuna &amp; Subscription
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Connection with Shaikhuna
+                    </label>
+                    <select
+                      value={editingMember.shaikhuna_connection ?? ""}
+                      onChange={(e) =>
+                        setEditingMember({
+                          ...editingMember,
+                          shaikhuna_connection: e.target.value || null,
+                        })
+                      }
+                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+                    >
+                      <option value="">Select</option>
+                      {SHAIKHUNA_CONNECTION_OPTIONS.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.value}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Study From Year
+                    </label>
+                    <input
+                      type="number"
+                      min={1900}
+                      max={new Date().getFullYear()}
+                      value={editingMember.study_from_year ?? ""}
+                      onChange={(e) =>
+                        setEditingMember({
+                          ...editingMember,
+                          study_from_year: e.target.value
+                            ? Number(e.target.value)
+                            : null,
+                        })
+                      }
+                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Study To Year
+                    </label>
+                    <input
+                      type="number"
+                      min={1900}
+                      max={new Date().getFullYear()}
+                      value={editingMember.study_to_year ?? ""}
+                      onChange={(e) =>
+                        setEditingMember({
+                          ...editingMember,
+                          study_to_year: e.target.value
+                            ? Number(e.target.value)
+                            : null,
+                        })
+                      }
+                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    />
+                  </div>
+                  {editingMember.shaikhuna_connection ===
+                    "Shaikhunayude Shishya Parambara" && (
+                    <div className="sm:col-span-3">
+                      <label className="block text-xs font-semibold text-slate-600 mb-1">
+                        Shishya Parambara Details
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={editingMember.shaikhuna_lineage ?? ""}
+                        onChange={(e) =>
+                          setEditingMember({
+                            ...editingMember,
+                            shaikhuna_lineage: e.target.value,
+                          })
+                        }
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                      />
+                    </div>
+                  )}
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Maasavari Amount (INR)
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={editingMember.subscription_amount}
+                      onChange={(e) =>
+                        setEditingMember({
+                          ...editingMember,
+                          subscription_amount: e.target.value,
+                        })
+                      }
+                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Validity Date
+                    </label>
+                    <input
+                      type="date"
+                      required
+                      value={editingMember.validity_date}
+                      onChange={(e) =>
+                        setEditingMember({
+                          ...editingMember,
+                          validity_date: e.target.value,
+                        })
+                      }
+                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-3 pt-4 border-t border-slate-100 sticky bottom-0 bg-white">
                 <button
                   type="button"
                   onClick={() => setEditingMember(null)}
@@ -1060,93 +1476,6 @@ export default function AdminDashboard({
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
-
-      {/* Bulk CSV Import Modal */}
-      {showCsvModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
-            <div className="flex items-center justify-between bg-blue-950 text-white px-5 py-4">
-              <div className="flex items-center gap-2">
-                <FileSpreadsheet className="w-5 h-5" />
-                <h3 className="font-bold">Bulk Import Legacy Members (CSV)</h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowCsvModal(false)}
-                className="p-1 rounded-lg hover:bg-blue-800"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="p-5 space-y-4">
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Upload a <code>.csv</code> file to bulk-import existing members directly as{" "}
-                <strong>approved</strong>. Duplicate phone numbers are automatically
-                validated and skipped, and missing Membership IDs are auto-assigned
-                sequentially (<code>HUD-XXXX</code>).
-              </p>
-
-              <button
-                type="button"
-                onClick={handleDownloadSampleCsv}
-                className="inline-flex items-center gap-2 text-sm font-semibold text-blue-700 hover:underline"
-              >
-                <Download className="w-4 h-4" />
-                <span>Download Sample CSV Template</span>
-              </button>
-
-              {csvError && (
-                <div className="rounded-xl bg-red-50 border border-red-200 p-3 text-xs text-red-800">
-                  {csvError}
-                </div>
-              )}
-
-              {csvResult && (
-                <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-900 space-y-1">
-                  <p className="font-semibold">
-                    Imported {csvResult.insertedCount} members (Skipped{" "}
-                    {csvResult.skippedCount})
-                  </p>
-                  {csvResult.skipped.slice(0, 5).map((s, i) => (
-                    <p key={i} className="text-amber-800">
-                      Row {s.row} ({s.phone}): {s.reason}
-                    </p>
-                  ))}
-                </div>
-              )}
-
-              <label className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-blue-300 bg-blue-50/50 p-6 cursor-pointer hover:bg-blue-50 transition">
-                {csvImporting ? (
-                  <>
-                    <Loader2 className="w-8 h-8 animate-spin text-blue-700 mb-2" />
-                    <span className="text-sm font-semibold text-blue-900">
-                      Importing CSV records...
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <Upload className="w-8 h-8 text-blue-700 mb-2" />
-                    <span className="text-sm font-semibold text-blue-900">
-                      Click to select .csv file
-                    </span>
-                    <span className="text-xs text-slate-500 mt-1">
-                      Supports ~400+ records per upload
-                    </span>
-                  </>
-                )}
-                <input
-                  type="file"
-                  accept=".csv,text/csv"
-                  disabled={csvImporting}
-                  onChange={handleCsvFileUpload}
-                  className="hidden"
-                />
-              </label>
-            </div>
           </div>
         </div>
       )}
