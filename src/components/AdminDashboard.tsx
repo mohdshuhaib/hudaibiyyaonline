@@ -75,6 +75,7 @@ export default function AdminDashboard({
   const [photoTargetMember, setPhotoTargetMember] = useState<Member | null>(null);
   const [rawCropImage, setRawCropImage] = useState<string | null>(null);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [exportingPdf, setExportingPdf] = useState(false);
 
   // Stats
   const stats = useMemo(() => {
@@ -419,11 +420,23 @@ export default function AdminDashboard({
               </button>
               <button
                 type="button"
-                onClick={() => exportMembersToPdf(filteredMembers)}
-                className="inline-flex items-center gap-2 rounded-xl border border-blue-300 bg-blue-50 px-3.5 py-2.5 text-sm font-semibold text-blue-800 hover:bg-blue-100 transition"
+                disabled={exportingPdf}
+                onClick={async () => {
+                  setExportingPdf(true);
+                  try {
+                    await exportMembersToPdf(filteredMembers);
+                  } finally {
+                    setExportingPdf(false);
+                  }
+                }}
+                className="inline-flex items-center gap-2 rounded-xl border border-blue-300 bg-blue-50 px-3.5 py-2.5 text-sm font-semibold text-blue-800 hover:bg-blue-100 disabled:opacity-60 transition"
               >
-                <FileText className="w-4 h-4" />
-                <span>Export PDF</span>
+                {exportingPdf ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <FileText className="w-4 h-4" />
+                )}
+                <span>{exportingPdf ? "Generating PDF..." : "Export PDF"}</span>
               </button>
             </div>
           </div>

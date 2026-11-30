@@ -124,30 +124,53 @@ export function exportMembersToExcel(members: Member[]) {
   );
 }
 
-export function exportMembersToPdf(members: Member[]) {
-  const pdf = new jsPDF({
-    orientation: "landscape",
-    unit: "mm",
-    format: "a4",
-  });
+function wrapCanvasText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number
+): string[] {
+  const paragraphs = text.split("\n");
+  const lines: string[] = [];
 
-  const pageW = 297;
-  const pageH = 210;
-  const marginX = 12;
-  const marginTop = 12;
-  const marginBottom = 14;
-  const contentW = pageW - marginX * 2; // 273mm
+  for (const para of paragraphs) {
+    const words = para.split(/\s+/).filter(Boolean);
+    if (words.length === 0) {
+      lines.push("");
+      continue;
+    }
+    let current = words[0];
+    for (let i = 1; i < words.length; i++) {
+      const test = `${current} ${words[i]}`;
+      if (ctx.measureText(test).width <= maxWidth) {
+        current = test;
+      } else {
+        lines.push(current);
+        current = words[i];
+      }
+    }
+    lines.push(current);
+  }
+  return lines;
+}
 
-  const columns = [
-    { header: "#", width: 9 },
-    { header: "Member ID / Status", width: 25 },
-    { header: "Name & Family", width: 42 },
-    { header: "Contact & Email", width: 35 },
-    { header: "Nominee & Varis", width: 40 },
-    { header: "Education & Job", width: 34 },
-    { header: "Address & Residence", width: 52 },
-    { header: "Shaikhuna & Fee", width: 36 },
-  ];
+/**
+ * Renders a structured, bordered A4 Portrait PDF directory using the browser's
+ * native Canvas text engine so Malayalam (Noto Sans Malayalam) + English render
+ * accurately without garbled characters or clipped columns.
+ */
+export async function exportMembersToPdf(members: Member[]) {
+  if (typeof document !== "undefined" && document.fonts) {
+    await document.fonts.ready;
+  }
+
+  // A4 Portrait at ~192 DPI (crisp text, fast generation)
+  const canvasW = 1588; // 210mm * 7.56
+  const canvasH = 2246; // 297mm * 7.56
+  const marginX = 72;
+  const marginTop = 72;
+  const marginBottom = 86;
+  const contentW = canvasW - marginX * 2;
+  const fontStack = `"Noto Sans Malayalam", "Inter", Arial, sans-serif`;
 
   const generatedDate = new Date().toLocaleDateString("en-GB", {
     day: "2-digit",
@@ -155,224 +178,241 @@ export function exportMembersToPdf(members: Member[]) {
     year: "numeric",
   });
 
-  const drawPageChrome = (isFirstPage: boolean) => {
+  const pages: HTMLCanvasElement[] = [];
+
+  const createPageCanvas = (isFirstPage: boolean) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvasW;
+    canvas.height = canvasH;
+    const ctx = canvas.getContext("2d")!;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvasW, canvasH);
+
     // Outer page border
-    pdf.setDrawColor(203, 213, 225);
-    pdf.setLineWidth(0.35);
-    pdf.rect(marginX - 2, marginTop - 2, contentW + 4, pageH - marginTop - marginBottom + 4);
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(
+      marginX - 16,
+      marginTop - 16,
+      contentW + 32,
+      canvasH - marginTop - marginBottom + 32
+    );
+
+    let y = marginTop;
 
     if (isFirstPage) {
       // Institutional Header Banner
-      pdf.setFillColor(15, 41, 107);
-      pdf.rect(marginX, marginTop, contentW, 18, "F");
+      ctx.fillStyle = "#0f296b";
+      ctx.fillRect(marginX, y, contentW, 110);
 
-      pdf.setTextColor(255, 255, 255);
-      pdf.setFont("helvetica", "bold");
-      pdf.setFontSize(13);
-      pdf.text(
-        "HUDAIBIYYA ISLAMIC CHARITABLE TRUST",
-        marginX + 4,
-        marginTop + 7.5
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `700 30px ${fontStack}`;
+      ctx.fillText("Hudaibiyya Islamic Charitable Trust", marginX + 24, y + 42);
+
+      ctx.fillStyle = "#bfdbfe";
+      ctx.font = `600 21px ${fontStack}`;
+      ctx.fillText(
+        "ഹുദൈബിയ്യ ഇസ്ലാമിക് ചാരിറ്റബിൾ ട്രസ്റ്റ് • Official Members Directory",
+        marginX + 24,
+        y + 78
       );
 
-      pdf.setFont("helvetica", "normal");
-      pdf.setFontSize(8.5);
-      pdf.setTextColor(219, 234, 254);
-      pdf.text(
-        "Official Members Directory Report",
-        marginX + 4,
-        marginTop + 13.5
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "right";
+      ctx.font = `600 18px ${fontStack}`;
+      ctx.fillText(
+        `Generated: ${generatedDate}  |  Total: ${members.length}`,
+        marginX + contentW - 24,
+        y + 62
       );
-
-      pdf.setTextColor(255, 255, 255);
-      pdf.setFontSize(8.5);
-      pdf.text(
-        `Generated: ${generatedDate}  |  Total Records: ${members.length}`,
-        marginX + contentW - 4,
-        marginTop + 10.5,
-        { align: "right" }
-      );
-      return marginTop + 21;
+      ctx.textAlign = "left";
+      y += 132;
     }
 
-    return marginTop + 2;
+    return { canvas, ctx, startY: y };
   };
 
-  const drawTableHeader = (y: number) => {
-    const headerH = 8.5;
-    pdf.setFillColor(23, 62, 138);
-    pdf.setDrawColor(15, 41, 107);
-    pdf.setLineWidth(0.25);
-    pdf.rect(marginX, y, contentW, headerH, "FD");
+  let page = createPageCanvas(true);
+  pages.push(page.canvas);
+  let curY = page.startY;
 
-    pdf.setFont("helvetica", "bold");
-    pdf.setFontSize(7.5);
-    pdf.setTextColor(255, 255, 255);
-
-    let x = marginX;
-    columns.forEach((col, i) => {
-      if (i > 0) {
-        pdf.line(x, y, x, y + headerH);
-      }
-      pdf.text(col.header, x + 2, y + 5.5);
-      x += col.width;
-    });
-
-    return y + headerH;
-  };
-
-  let curY = drawPageChrome(true);
-  curY = drawTableHeader(curY);
-
-  const lineH = 3.6;
-  const cellPadY = 2.2;
-  const cellPadX = 1.8;
+  const colW = contentW / 2;
+  const labelW = 185;
+  const padX = 16;
+  const lineH = 26;
 
   members.forEach((m, index) => {
-    const familyLines = [
-      m.full_name,
-      `S/o ${m.fathers_name}`,
-      `DOB: ${m.dob}${m.blood_group ? ` | ${m.blood_group}` : ""}`,
-      m.marital_status
-        ? `Status: ${m.marital_status}${
-            m.wife_name ? ` (Wife: ${m.wife_name})` : ""
-          }`
-        : "",
-      m.children_count && m.children_count > 0
-        ? `Children (${m.children_count}): ${formatChildren(m)}`
-        : "",
-    ]
-      .filter(Boolean)
-      .join("\n");
-
-    const contactLines = [
-      `Ph: ${m.phone}`,
-      `WA: ${m.whatsapp}`,
-      m.email ? `Email: ${m.email}` : "",
-    ]
-      .filter(Boolean)
-      .join("\n");
-
-    const nomineeVarisLines = [
-      m.nominee_name
-        ? `Nominee: ${m.nominee_name}${
-            m.nominee_relation ? ` (${m.nominee_relation})` : ""
-          }`
-        : "Nominee: —",
-      m.nominee_phone ? `Ph: ${m.nominee_phone}` : "",
-      m.varis_count && m.varis_count > 0
-        ? `Varis (${m.varis_count}): ${formatVaris(m)}`
-        : "",
-    ]
-      .filter(Boolean)
-      .join("\n");
-
-    const eduLines = [
-      m.islamic_qualification?.length
-        ? `Islamic: ${m.islamic_qualification.join(", ")}`
-        : "",
-      `Gen: ${m.general_education}`,
-      `Job: ${m.profession}`,
-    ]
-      .filter(Boolean)
-      .join("\n");
-
-    const addressLines = [
-      `Perm: ${formatPermanentAddress(m)}`,
-      m.house_status ? `House: ${m.house_status}` : "",
-      `Residing: ${
-        m.residence_type === "Naatil" ? "In India" : "Abroad"
-      } (${m.current_region})`,
-      `Curr: ${m.current_address}`,
-    ]
-      .filter(Boolean)
-      .join("\n");
-
-    const shaikhunaLines = [
-      m.shaikhuna_connection ? `${m.shaikhuna_connection}` : "Connection: —",
-      m.study_from_year || m.study_to_year
-        ? `Period: ${m.study_from_year ?? ""} - ${m.study_to_year ?? ""}`
-        : "",
-      m.shaikhuna_lineage ? `Lineage: ${m.shaikhuna_lineage}` : "",
-      `Maasavari: Rs.${m.subscription_amount}`,
-      `Valid: ${m.validity_date}`,
-    ]
-      .filter(Boolean)
-      .join("\n");
-
-    const rawCells = [
-      String(index + 1),
-      `${m.membership_id ?? "Pending"}\n[${m.status.toUpperCase()}]`,
-      familyLines,
-      contactLines,
-      nomineeVarisLines,
-      eduLines,
-      addressLines,
-      shaikhunaLines,
+    const leftFields: [string, string][] = [
+      ["DOB / Blood", `${m.dob}${m.blood_group ? `  |  ${m.blood_group}` : ""}`],
+      [
+        "Marital Status",
+        `${m.marital_status || "—"}${m.wife_name ? `  |  Wife: ${m.wife_name}` : ""}`,
+      ],
+      ...(m.children_count && m.children_count > 0
+        ? ([["Children", `${m.children_count} — ${formatChildren(m)}`]] as [
+            string,
+            string,
+          ][])
+        : []),
+      ["Phone / WA", `${m.phone}  |  WA: ${m.whatsapp}`],
+      ...(m.email ? ([["Email", m.email]] as [string, string][]) : []),
+      ["Nominee", m.nominee_name ? `${m.nominee_name}${m.nominee_relation ? ` (${m.nominee_relation})` : ""}${m.nominee_phone ? ` • ${m.nominee_phone}` : ""}` : "—"],
+      ...(m.varis_count && m.varis_count > 0
+        ? ([["Varis", `${m.varis_count} — ${formatVaris(m)}`]] as [
+            string,
+            string,
+          ][])
+        : []),
     ];
 
-    pdf.setFont("helvetica", "normal");
-    pdf.setFontSize(7);
+    const rightFields: [string, string][] = [
+      [
+        "Islamic Qual.",
+        m.islamic_qualification?.length
+          ? m.islamic_qualification.join(", ")
+          : "—",
+      ],
+      ["General / Job", `${m.general_education}  |  ${m.profession}`],
+      [
+        "Permanent Addr.",
+        `${formatPermanentAddress(m)}${
+          m.house_status ? ` (${m.house_status})` : ""
+        }`,
+      ],
+      [
+        "Residing",
+        `${m.residence_type === "Naatil" ? "In India" : "Abroad"} • ${
+          m.current_region
+        }`,
+      ],
+      ["Current Addr.", m.current_address],
+      [
+        "Shaikhuna",
+        `${m.shaikhuna_connection || "—"}${
+          m.study_from_year || m.study_to_year
+            ? ` (${m.study_from_year ?? ""}–${m.study_to_year ?? ""})`
+            : ""
+        }${m.shaikhuna_lineage ? ` — ${m.shaikhuna_lineage}` : ""}`,
+      ],
+      ["Maasavari", `₹${m.subscription_amount}  |  Valid: ${m.validity_date}`],
+    ];
 
-    const wrappedCells = rawCells.map((text, colIdx) =>
-      pdf.splitTextToSize(text, columns[colIdx].width - cellPadX * 2) as string[]
+    // Measure wrapped height for both columns
+    page.ctx.font = `500 18px ${fontStack}`;
+    const measureCol = (fields: [string, string][]) => {
+      let h = 16;
+      const measured = fields.map(([lbl, val]) => {
+        const lines = wrapCanvasText(page.ctx, val || "—", colW - labelW - padX * 2);
+        const rowH = Math.max(lines.length, 1) * lineH + 6;
+        h += rowH;
+        return { lbl, lines, rowH };
+      });
+      return { h: h + 10, measured };
+    };
+
+    const leftMeasured = measureCol(leftFields);
+    const rightMeasured = measureCol(rightFields);
+    const headerBarH = 48;
+    const blockH = headerBarH + Math.max(leftMeasured.h, rightMeasured.h);
+
+    if (curY + blockH > canvasH - marginBottom) {
+      page = createPageCanvas(false);
+      pages.push(page.canvas);
+      curY = page.startY;
+    }
+
+    const { ctx } = page;
+
+    // Member card outer border
+    ctx.fillStyle = "#ffffff";
+    ctx.strokeStyle = "#94a3b8";
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(marginX, curY, contentW, blockH);
+    ctx.strokeRect(marginX, curY, contentW, blockH);
+
+    // Member header strip
+    ctx.fillStyle = "#eff6ff";
+    ctx.fillRect(marginX, curY, contentW, headerBarH);
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.beginPath();
+    ctx.moveTo(marginX, curY + headerBarH);
+    ctx.lineTo(marginX + contentW, curY + headerBarH);
+    ctx.stroke();
+
+    ctx.fillStyle = "#0f296b";
+    ctx.font = `700 20px ${fontStack}`;
+    ctx.fillText(
+      `#${index + 1}   ${m.membership_id ?? "PENDING"}   •   ${m.full_name}  (S/o ${m.fathers_name})`,
+      marginX + padX,
+      curY + 31
     );
 
-    const maxLines = Math.max(...wrappedCells.map((lines) => lines.length), 1);
-    const rowH = maxLines * lineH + cellPadY * 2;
+    // Status pill on right of header
+    ctx.textAlign = "right";
+    ctx.fillStyle =
+      m.status === "approved"
+        ? "#047857"
+        : m.status === "rejected"
+        ? "#b91c1c"
+        : "#b45309";
+    ctx.font = `700 18px ${fontStack}`;
+    ctx.fillText(m.status.toUpperCase(), marginX + contentW - padX, curY + 31);
+    ctx.textAlign = "left";
 
-    if (curY + rowH > pageH - marginBottom - 4) {
-      pdf.addPage("a4", "landscape");
-      curY = drawPageChrome(false);
-      curY = drawTableHeader(curY);
-    }
+    // Vertical divider between left & right columns
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.beginPath();
+    ctx.moveTo(marginX + colW, curY + headerBarH);
+    ctx.lineTo(marginX + colW, curY + blockH);
+    ctx.stroke();
 
-    // Alternating row fill + borders
-    if (index % 2 === 1) {
-      pdf.setFillColor(248, 250, 252);
-    } else {
-      pdf.setFillColor(255, 255, 255);
-    }
-    pdf.setDrawColor(203, 213, 225);
-    pdf.setLineWidth(0.2);
-    pdf.rect(marginX, curY, contentW, rowH, "FD");
+    const drawCol = (
+      measured: { lbl: string; lines: string[]; rowH: number }[],
+      startX: number
+    ) => {
+      let y = curY + headerBarH + 28;
+      for (const row of measured) {
+        ctx.fillStyle = "#475569";
+        ctx.font = `700 17px ${fontStack}`;
+        ctx.fillText(row.lbl, startX + padX, y);
 
-    pdf.setFont("helvetica", "normal");
-    pdf.setFontSize(7);
-    pdf.setTextColor(15, 23, 42);
-
-    let x = marginX;
-    wrappedCells.forEach((lines, colIdx) => {
-      if (colIdx > 0) {
-        pdf.line(x, curY, x, curY + rowH);
+        ctx.fillStyle = "#0f172a";
+        ctx.font = `500 18px ${fontStack}`;
+        row.lines.forEach((line, lIdx) => {
+          ctx.fillText(line, startX + labelW, y + lIdx * lineH);
+        });
+        y += row.rowH;
       }
-      lines.forEach((line, lineIdx) => {
-        pdf.text(
-          line,
-          x + cellPadX,
-          curY + cellPadY + 2.5 + lineIdx * lineH
-        );
-      });
-      x += columns[colIdx].width;
-    });
+    };
 
-    curY += rowH;
+    drawCol(leftMeasured.measured, marginX);
+    drawCol(rightMeasured.measured, marginX + colW);
+
+    curY += blockH + 18;
   });
 
-  // Add Page X of Y footer on all pages
-  const totalPages = pdf.getNumberOfPages();
-  for (let p = 1; p <= totalPages; p++) {
-    pdf.setPage(p);
-    pdf.setFont("helvetica", "normal");
-    pdf.setFontSize(7.5);
-    pdf.setTextColor(100, 116, 139);
-    pdf.text(
-      `Hudaibiyya Islamic Charitable Trust  •  Page ${p} of ${totalPages}`,
-      pageW / 2,
-      pageH - 7,
-      { align: "center" }
+  // Add Page X of Y footer and assemble jsPDF
+  const pdf = new jsPDF({
+    orientation: "portrait",
+    unit: "mm",
+    format: "a4",
+  });
+
+  const totalPages = pages.length;
+  pages.forEach((canvas, idx) => {
+    const ctx = canvas.getContext("2d")!;
+    ctx.fillStyle = "#64748b";
+    ctx.font = `600 17px ${fontStack}`;
+    ctx.textAlign = "center";
+    ctx.fillText(
+      `Hudaibiyya Islamic Charitable Trust  •  Page ${idx + 1} of ${totalPages}`,
+      canvasW / 2,
+      canvasH - 32
     );
-  }
+
+    if (idx > 0) pdf.addPage("a4", "portrait");
+    pdf.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, 210, 297);
+  });
 
   pdf.save(`hudaibiyya-members-${new Date().toISOString().slice(0, 10)}.pdf`);
 }
