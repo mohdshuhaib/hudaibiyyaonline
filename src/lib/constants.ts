@@ -66,19 +66,16 @@ export const NAATIL_REGION_OPTIONS = [
 ];
 
 export const ABROAD_REGION_OPTIONS = [
-  { value: "UAE - Dubai", label: "യു.എ.ഇ - ദുബായ് (UAE - Dubai)" },
-  { value: "UAE - Abu Dhabi", label: "യു.എ.ഇ - അബുദാബി (UAE - Abu Dhabi)" },
-  { value: "UAE - Sharjah", label: "യു.എ.ഇ - ഷാർജ (UAE - Sharjah)" },
-  { value: "UAE - Other Emirates", label: "യു.എ.ഇ - മറ്റ് എമിറേറ്റുകൾ (UAE - Other Emirates)" },
-  { value: "Saudi Arabia - Riyadh", label: "സൗദി അറേബ്യ - റിയാദ് (Saudi Arabia - Riyadh)" },
-  { value: "Saudi Arabia - Jeddah / Makkah", label: "സൗദി അറേബ്യ - ജിദ്ദ / മക്ക (Saudi Arabia - Jeddah)" },
-  { value: "Saudi Arabia - Dammam / Eastern", label: "സൗദി അറേബ്യ - ദമ്മാം (Saudi Arabia - Dammam)" },
+  { value: "UAE", label: "യു.എ.ഇ (UAE)" },
+  { value: "Saudi Arabia", label: "സൗദി അറേബ്യ (Saudi Arabia)" },
   { value: "Qatar", label: "ഖത്തർ (Qatar)" },
   { value: "Oman", label: "ഒമാൻ (Oman)" },
   { value: "Kuwait", label: "കുവൈറ്റ് (Kuwait)" },
   { value: "Bahrain", label: "ബഹ്‌റൈൻ (Bahrain)" },
-  { value: "Malaysia / Singapore", label: "മലേഷ്യ / സിംഗപ്പൂർ (Malaysia / Singapore)" },
-  { value: "UK / Europe", label: "യു.കെ / യൂറോപ്പ് (UK / Europe)" },
+  { value: "Malaysia", label: "മലേഷ്യ (Malaysia)" },
+  { value: "Singapore", label: "സിംഗപ്പൂർ (Singapore)" },
+  { value: "UK", label: "യു.കെ (UK)" },
+  { value: "Europe", label: "യൂറോപ്പ് (Europe)" },
   { value: "USA / Canada", label: "അമേരിക്ക / കാനഡ (USA / Canada)" },
   { value: "Other Country", label: "മറ്റ് രാജ്യങ്ങൾ (Other Country)" },
 ];

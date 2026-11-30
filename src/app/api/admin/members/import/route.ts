@@ -128,7 +128,7 @@ export async function POST(request: Request) {
         profession: (r.profession ?? "Other").trim(),
         residence_type: resType,
         current_region: (
-          r.current_region ?? (resType === "Naatil" ? "Kerala" : "UAE - Dubai")
+          r.current_region ?? (resType === "Naatil" ? "Kerala" : "UAE")
         ).trim(),
         current_address: (r.current_address ?? "-").trim(),
         house_name: (r.house_name ?? "-").trim(),

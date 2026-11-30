@@ -129,7 +129,7 @@ export default function RegistrationForm() {
 
   const handleResidenceToggle = (type: ResidenceType) => {
     setResidenceType(type);
-    setCurrentRegion(type === "Naatil" ? "Kerala" : "UAE - Dubai");
+    setCurrentRegion(type === "Naatil" ? "Kerala" : "UAE");
     if (type === "Abroad") {
       setSameAsPermanent(false);
     }
