@@ -18,7 +18,7 @@ async function AdminGate() {
   const { data: members, error } = await adminClient
     .from("members")
     .select("*")
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: true });
 
   if (error) {
     return (

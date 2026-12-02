@@ -60,8 +60,8 @@ export default function AdminDashboard({
   const [statusFilter, setStatusFilter] = useState<"all" | MemberStatus>("all");
   const [residenceFilter, setResidenceFilter] = useState<"all" | "Naatil" | "Abroad">("all");
   const [districtFilter, setDistrictFilter] = useState("all");
-  const [subscriptionFilter, setSubscriptionFilter] = useState<
-    "all" | "Maasavari"
+  const [photoFilter, setPhotoFilter] = useState<
+    "all" | "uploaded" | "missing"
   >("all");
 
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
@@ -95,11 +95,8 @@ export default function AdminDashboard({
         return false;
       if (districtFilter !== "all" && m.district !== districtFilter)
         return false;
-      if (
-        subscriptionFilter !== "all" &&
-        m.subscription_type !== subscriptionFilter
-      )
-        return false;
+      if (photoFilter === "uploaded" && !m.photo_url) return false;
+      if (photoFilter === "missing" && m.photo_url) return false;
 
       if (q) {
         const matchesName = m.full_name.toLowerCase().includes(q);
@@ -115,7 +112,7 @@ export default function AdminDashboard({
     statusFilter,
     residenceFilter,
     districtFilter,
-    subscriptionFilter,
+    photoFilter,
   ]);
 
   const handleSignOut = async () => {
@@ -256,10 +253,14 @@ export default function AdminDashboard({
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Failed to update photo URL");
 
+      const updated = json.member as Member;
       setMembers((prev) =>
-        prev.map((m) =>
-          m.id === photoTargetMember.id ? (json.member as Member) : m
-        )
+        prev.map((m) => (m.id === photoTargetMember.id ? updated : m))
+      );
+      setEditingMember((prev) =>
+        prev && prev.id === photoTargetMember.id
+          ? { ...prev, photo_url: updated.photo_url }
+          : prev
       );
     } catch (err) {
       alert(err instanceof Error ? err.message : "Photo upload failed");
@@ -479,16 +480,15 @@ export default function AdminDashboard({
             </select>
 
             <select
-              value={subscriptionFilter}
+              value={photoFilter}
               onChange={(e) =>
-                setSubscriptionFilter(
-                  e.target.value as "all" | "Maasavari"
-                )
+                setPhotoFilter(e.target.value as "all" | "uploaded" | "missing")
               }
               className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700"
             >
-              <option value="all">All Subscriptions</option>
-              <option value="Maasavari">Maasavari</option>
+              <option value="all">All Photos</option>
+              <option value="uploaded">Photo Uploaded</option>
+              <option value="missing">Missing Photo</option>
             </select>
           </div>
         </div>
@@ -681,6 +681,47 @@ export default function AdminDashboard({
             </div>
 
             <form onSubmit={handleSaveEdit} className="p-5 space-y-6">
+              {/* Member Photo */}
+              <div className="flex items-center gap-4 rounded-xl bg-blue-50/60 border border-blue-200 p-3.5">
+                <div className="h-16 w-16 rounded-full border-2 border-white bg-slate-200 shadow overflow-hidden flex items-center justify-center shrink-0">
+                  {editingMember.photo_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={editingMember.photo_url}
+                      alt={editingMember.full_name}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <User className="w-7 h-7 text-slate-400" />
+                  )}
+                </div>
+                <div className="flex-1">
+                  <p className="text-xs font-bold text-slate-800">Member Photo</p>
+                  <p className="text-[11px] text-slate-500 mb-2">
+                    Upload or replace the member&apos;s cropped passport photo.
+                  </p>
+                  <button
+                    type="button"
+                    disabled={uploadingPhoto}
+                    onClick={() => triggerPhotoUpload(editingMember)}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-800 disabled:opacity-60 transition"
+                  >
+                    {uploadingPhoto ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Camera className="w-3.5 h-3.5" />
+                    )}
+                    <span>
+                      {uploadingPhoto
+                        ? "Uploading..."
+                        : editingMember.photo_url
+                        ? "Change Photo"
+                        : "Upload Photo"}
+                    </span>
+                  </button>
+                </div>
+              </div>
+
               {/* 1. Personal & Family */}
               <div className="space-y-3">
                 <p className="text-xs font-bold uppercase tracking-wider text-blue-800 border-b border-slate-100 pb-1.5">
