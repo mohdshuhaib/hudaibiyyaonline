@@ -437,8 +437,7 @@ function loadCorsImage(src: string): Promise<HTMLImageElement> {
 
 /**
  * Confidential PDF Export:
- * Shows ONLY Photo, Name & Father's Name, Masked Contact (first 3 & last 2 digits),
- * and Location (Permanent Address + Region).
+ * Shows ONLY Photo, Name & Father's Name, and Masked Contact (first 3 & last 2 digits).
  */
 export async function exportConfidentialPdf(members: Member[]) {
   if (typeof document !== "undefined" && document.fonts) {
@@ -475,11 +474,10 @@ export async function exportConfidentialPdf(members: Member[]) {
 
   // Column widths summing to contentW (1444)
   const cols = [
-    { header: "#", width: 70 },
-    { header: "Photo", width: 130 },
-    { header: "Name & Father", width: 410 },
-    { header: "Contact", width: 250 },
-    { header: "Location", width: 584 },
+    { header: "#", width: 80 },
+    { header: "Photo", width: 150 },
+    { header: "Name & Father", width: 764 },
+    { header: "Contact", width: 450 },
   ];
 
   const pages: HTMLCanvasElement[] = [];
@@ -579,21 +577,8 @@ export async function exportConfidentialPdf(members: Member[]) {
       cols[2].width - padX * 2
     );
 
-    const locationText = `${formatPermanentAddress(m)}\n${
-      m.residence_type === "Naatil" ? "In India" : "Abroad"
-    } • ${m.current_region}`;
-    const locLines = wrapCanvasText(
-      page.ctx,
-      locationText,
-      cols[4].width - padX * 2
-    );
-
     const textHeight =
-      Math.max(
-        (nameLines.length + fatherLines.length) * lineH,
-        locLines.length * lineH
-      ) +
-      padY * 2;
+      (nameLines.length + fatherLines.length) * lineH + padY * 2;
     const rowH = Math.max(114, textHeight);
 
     if (curY + rowH > canvasH - marginBottom) {
@@ -692,23 +677,6 @@ export async function exportConfidentialPdf(members: Member[]) {
     ctx.fillStyle = "#0f172a";
     ctx.font = `600 18px ${fontStack}`;
     ctx.fillText(maskPhone(m.phone), col3X, curY + rowH / 2 + 6);
-
-    // Col 4: Location
-    const col4X =
-      marginX +
-      cols[0].width +
-      cols[1].width +
-      cols[2].width +
-      cols[3].width +
-      padX;
-    let ly = curY + padY + 20;
-    ctx.fillStyle = "#0f172a";
-    ctx.font = `500 17px ${fontStack}`;
-    locLines.forEach((line, lIdx) => {
-      ctx.fillStyle = lIdx === locLines.length - 1 ? "#475569" : "#0f172a";
-      ctx.fillText(line, col4X, ly);
-      ly += lineH;
-    });
 
     curY += rowH;
   });
