@@ -14,6 +14,7 @@ import {
   LogOut,
   Printer,
   Search,
+  Shield,
   Trash2,
   User,
   Users,
@@ -34,6 +35,7 @@ import {
   SHAIKHUNA_CONNECTION_OPTIONS,
 } from "@/lib/constants";
 import {
+  exportConfidentialPdf,
   exportMembersToExcel,
   exportMembersToPdf,
 } from "@/lib/export-utils";
@@ -76,6 +78,7 @@ export default function AdminDashboard({
   const [rawCropImage, setRawCropImage] = useState<string | null>(null);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
+  const [exportingConfidential, setExportingConfidential] = useState(false);
 
   // Stats
   const stats = useMemo(() => {
@@ -438,6 +441,30 @@ export default function AdminDashboard({
                   <FileText className="w-4 h-4" />
                 )}
                 <span>{exportingPdf ? "Generating PDF..." : "Export PDF"}</span>
+              </button>
+              <button
+                type="button"
+                disabled={exportingConfidential}
+                onClick={async () => {
+                  setExportingConfidential(true);
+                  try {
+                    await exportConfidentialPdf(filteredMembers);
+                  } finally {
+                    setExportingConfidential(false);
+                  }
+                }}
+                className="inline-flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-sm font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-60 transition"
+              >
+                {exportingConfidential ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Shield className="w-4 h-4" />
+                )}
+                <span>
+                  {exportingConfidential
+                    ? "Generating..."
+                    : "Confidential Export"}
+                </span>
               </button>
             </div>
           </div>
