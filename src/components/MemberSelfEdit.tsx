@@ -235,17 +235,21 @@ export default function MemberSelfEdit() {
         )}
 
         <form onSubmit={handleSave} className="space-y-6">
-          {/* Mandatory Bilingual English-Only ID Card Notice */}
+          {/* Formal Bilingual ID Card Notice */}
           <div className="rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 sm:p-5 shadow-sm flex items-start gap-3">
             <Info className="w-6 h-6 text-amber-700 shrink-0 mt-0.5" />
-            <div className="space-y-1">
-              <p className="text-sm sm:text-base font-bold text-amber-950">
-                ദയവായി നിങ്ങളുടെ പേരും മേൽവിലാസവും ഇംഗ്ലീഷിൽ മാത്രം നൽകുക, കാരണം ഈ
-                വിവരങ്ങളാണ് നിങ്ങളുടെ ഐഡി കാർഡിൽ അച്ചടിക്കുന്നത്.
+            <div className="space-y-1.5">
+              <p className="text-sm sm:text-base font-bold text-amber-950 leading-relaxed">
+                ദയവായി ശ്രദ്ധിക്കുക: നിങ്ങളുടെ പേരും മേൽവിലാസവും ഇംഗ്ലീഷിൽ മാത്രം
+                നൽകുക. കൂടാതെ മൊബൈൽ നമ്പർ കോളത്തിൽ ഒരു ഫോൺ നമ്പർ മാത്രം നൽകുക
+                (ഒന്നിലധികം നമ്പറുകൾ നൽകരുത്), കാരണം ഈ വിവരങ്ങളാണ് നിങ്ങളുടെ
+                ഔദ്യോഗിക ഐഡി കാർഡിൽ അച്ചടിക്കുന്നത്.
               </p>
-              <p className="text-xs sm:text-sm font-semibold text-amber-900">
-                Please enter your name and address in English because these data
-                will appear in your ID card.
+              <p className="text-xs sm:text-sm font-semibold text-amber-900 leading-relaxed">
+                Important Notice: Please enter your Name and Address in English
+                only, and provide only a single mobile number (do not enter
+                multiple numbers), as these details will appear on your official
+                ID card.
               </p>
             </div>
           </div>

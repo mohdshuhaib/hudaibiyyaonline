@@ -14,6 +14,7 @@ import {
   User,
   BookOpen,
   AlertCircle,
+  Info,
   RefreshCw,
   Users,
 } from "lucide-react";
@@ -481,6 +482,25 @@ export default function RegistrationForm() {
       )}
 
       <form onSubmit={handleSubmit} noValidate className="space-y-6">
+        {/* Formal Bilingual ID Card Notice */}
+        <div className="rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 sm:p-5 shadow-sm flex items-start gap-3">
+          <Info className="w-6 h-6 text-amber-700 shrink-0 mt-0.5" />
+          <div className="space-y-1.5">
+            <p className="text-sm sm:text-base font-bold text-amber-950 leading-relaxed">
+              ദയവായി ശ്രദ്ധിക്കുക: നിങ്ങളുടെ പേരും മേൽവിലാസവും ഇംഗ്ലീഷിൽ മാത്രം
+              നൽകുക. കൂടാതെ മൊബൈൽ നമ്പർ കോളത്തിൽ ഒരു ഫോൺ നമ്പർ മാത്രം നൽകുക
+              (ഒന്നിലധികം നമ്പറുകൾ നൽകരുത്), കാരണം ഈ വിവരങ്ങളാണ് നിങ്ങളുടെ
+              ഔദ്യോഗിക ഐഡി കാർഡിൽ അച്ചടിക്കുന്നത്.
+            </p>
+            <p className="text-xs sm:text-sm font-semibold text-amber-900 leading-relaxed">
+              Important Notice: Please enter your Name and Address in English
+              only, and provide only a single mobile number (do not enter
+              multiple numbers), as these details will appear on your official
+              ID card.
+            </p>
+          </div>
+        </div>
+
         {submitError && (
           <div className="flex items-start gap-3 rounded-xl border border-red-300 bg-red-50 p-4 text-red-900 shadow-sm">
             <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
