@@ -3,15 +3,18 @@
 import React, { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
+  AlertTriangle,
   Camera,
   Check,
   Clock,
+  Copy,
   Edit3,
   FileSpreadsheet,
   FileText,
   ImageOff,
   Loader2,
   LogOut,
+  MessageCircle,
   Printer,
   Search,
   Shield,
@@ -65,6 +68,9 @@ export default function AdminDashboard({
   const [photoFilter, setPhotoFilter] = useState<
     "all" | "uploaded" | "missing"
   >("all");
+  const [duplicateFilter, setDuplicateFilter] = useState<"all" | "duplicates">(
+    "all"
+  );
 
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
 
@@ -79,6 +85,53 @@ export default function AdminDashboard({
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
   const [exportingConfidential, setExportingConfidential] = useState(false);
+  const [copiedEditLink, setCopiedEditLink] = useState(false);
+
+  // Duplicate detection: Name+DOB (ignoring spaces & case), Phone+DOB, and Phone
+  const duplicateReasonsMap = useMemo(() => {
+    const normPhone = (p: string) => {
+      const digits = (p ?? "").replace(/\D/g, "");
+      return digits.length >= 10 ? digits.slice(-10) : digits;
+    };
+    const normName = (n: string) => (n ?? "").toLowerCase().replace(/\s+/g, "");
+
+    const nameDobCounts = new Map<string, number>();
+    const phoneDobCounts = new Map<string, number>();
+    const phoneCounts = new Map<string, number>();
+
+    for (const m of members) {
+      const nKey = `${normName(m.full_name)}|${m.dob}`;
+      const p = normPhone(m.phone);
+      const pdKey = `${p}|${m.dob}`;
+
+      if (normName(m.full_name) && m.dob) {
+        nameDobCounts.set(nKey, (nameDobCounts.get(nKey) ?? 0) + 1);
+      }
+      if (p && m.dob) {
+        phoneDobCounts.set(pdKey, (phoneDobCounts.get(pdKey) ?? 0) + 1);
+      }
+      if (p) {
+        phoneCounts.set(p, (phoneCounts.get(p) ?? 0) + 1);
+      }
+    }
+
+    const map = new Map<string, string[]>();
+    for (const m of members) {
+      const reasons: string[] = [];
+      const nKey = `${normName(m.full_name)}|${m.dob}`;
+      const p = normPhone(m.phone);
+      const pdKey = `${p}|${m.dob}`;
+
+      if ((nameDobCounts.get(nKey) ?? 0) > 1) reasons.push("Name+DOB");
+      if ((phoneDobCounts.get(pdKey) ?? 0) > 1) reasons.push("Phone+DOB");
+      if (p && (phoneCounts.get(p) ?? 0) > 1) reasons.push("Phone");
+
+      if (reasons.length > 0) {
+        map.set(m.id, reasons);
+      }
+    }
+    return map;
+  }, [members]);
 
   // Stats
   const stats = useMemo(() => {
@@ -86,8 +139,9 @@ export default function AdminDashboard({
     const pending = members.filter((m) => m.status === "pending").length;
     const approved = members.filter((m) => m.status === "approved").length;
     const missingPhotos = members.filter((m) => !m.photo_url).length;
-    return { total, pending, approved, missingPhotos };
-  }, [members]);
+    const duplicates = duplicateReasonsMap.size;
+    return { total, pending, approved, missingPhotos, duplicates };
+  }, [members, duplicateReasonsMap]);
 
   // Filtered list
   const filteredMembers = useMemo(() => {
@@ -100,6 +154,8 @@ export default function AdminDashboard({
         return false;
       if (photoFilter === "uploaded" && !m.photo_url) return false;
       if (photoFilter === "missing" && m.photo_url) return false;
+      if (duplicateFilter === "duplicates" && !duplicateReasonsMap.has(m.id))
+        return false;
 
       if (q) {
         const matchesName = m.full_name.toLowerCase().includes(q);
@@ -116,6 +172,8 @@ export default function AdminDashboard({
     residenceFilter,
     districtFilter,
     photoFilter,
+    duplicateFilter,
+    duplicateReasonsMap,
   ]);
 
   const handleSignOut = async () => {
@@ -357,7 +415,7 @@ export default function AdminDashboard({
 
       <main className="mx-auto max-w-7xl px-4 py-6 space-y-6">
         {/* Stats Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
           <div className="rounded-2xl bg-white p-4 sm:p-5 border border-slate-200 shadow-sm flex items-center gap-4">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
               <Users className="w-6 h-6" />
@@ -397,6 +455,30 @@ export default function AdminDashboard({
               <p className="text-2xl font-bold text-rose-700">{stats.missingPhotos}</p>
             </div>
           </div>
+
+          <button
+            type="button"
+            onClick={() =>
+              setDuplicateFilter((prev) =>
+                prev === "duplicates" ? "all" : "duplicates"
+              )
+            }
+            className={`rounded-2xl p-4 sm:p-5 border shadow-sm flex items-center gap-4 text-left transition ${
+              duplicateFilter === "duplicates"
+                ? "bg-orange-50 border-orange-400 ring-2 ring-orange-300"
+                : "bg-white border-slate-200 hover:border-orange-300"
+            }`}
+          >
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-100 text-orange-700 shrink-0">
+              <AlertTriangle className="w-6 h-6" />
+            </div>
+            <div>
+              <p className="text-xs font-medium text-slate-500">Duplicate Entry</p>
+              <p className="text-2xl font-bold text-orange-700">
+                {stats.duplicates}
+              </p>
+            </div>
+          </button>
         </div>
 
         {/* Toolbar: Search, Filters, CSV */}
@@ -414,6 +496,23 @@ export default function AdminDashboard({
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={async () => {
+                  const editUrl = `${window.location.origin}/edit`;
+                  await navigator.clipboard.writeText(editUrl);
+                  setCopiedEditLink(true);
+                  setTimeout(() => setCopiedEditLink(false), 2500);
+                }}
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
+              >
+                {copiedEditLink ? (
+                  <Check className="w-4 h-4 text-emerald-600" />
+                ) : (
+                  <Copy className="w-4 h-4" />
+                )}
+                <span>{copiedEditLink ? "Edit Link Copied!" : "Copy Edit Link"}</span>
+              </button>
               <button
                 type="button"
                 onClick={() => exportMembersToExcel(filteredMembers)}
@@ -469,7 +568,7 @@ export default function AdminDashboard({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as "all" | MemberStatus)}
@@ -516,6 +615,19 @@ export default function AdminDashboard({
               <option value="all">All Photos</option>
               <option value="uploaded">Photo Uploaded</option>
               <option value="missing">Missing Photo</option>
+            </select>
+
+            <select
+              value={duplicateFilter}
+              onChange={(e) =>
+                setDuplicateFilter(e.target.value as "all" | "duplicates")
+              }
+              className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700"
+            >
+              <option value="all">All Entries</option>
+              <option value="duplicates">
+                Duplicates Only ({stats.duplicates})
+              </option>
             </select>
           </div>
         </div>
@@ -588,6 +700,12 @@ export default function AdminDashboard({
                       <td className="py-3 px-4">
                         <p className="font-semibold text-slate-900">{m.full_name}</p>
                         <p className="text-xs text-slate-500">S/o {m.fathers_name}</p>
+                        {duplicateReasonsMap.has(m.id) && (
+                          <span className="mt-1 inline-flex items-center gap-1 rounded-md bg-orange-100 border border-orange-300 px-1.5 py-0.5 text-[10px] font-bold text-orange-800">
+                            <AlertTriangle className="w-3 h-3" />
+                            Dup: {duplicateReasonsMap.get(m.id)?.join(", ")}
+                          </span>
+                        )}
                       </td>
 
                       <td className="py-3 px-4">
@@ -658,6 +776,29 @@ export default function AdminDashboard({
                               <span>Reject</span>
                             </button>
                           )}
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const waDigits = (m.whatsapp || m.phone).replace(
+                                /\D/g,
+                                ""
+                              );
+                              const editUrl = `${window.location.origin}/edit`;
+                              const msg = `Assalamu Alaikum ${m.full_name}, please review and update your Hudaibiyya Islamic Charitable Trust membership details here: ${editUrl}\n\nഅസ്സലാമു അലൈക്കും, നിങ്ങളുടെ ഹുദൈബിയ്യ അംഗത്വ വിവരങ്ങൾ പരിശോധിക്കാനും തിരുത്താനും ഈ ലിങ്ക് ഉപയോഗിക്കുക: ${editUrl}`;
+                              window.open(
+                                `https://wa.me/${waDigits}?text=${encodeURIComponent(
+                                  msg
+                                )}`,
+                                "_blank"
+                              );
+                            }}
+                            title="Send Edit Link via WhatsApp"
+                            className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 transition"
+                          >
+                            <MessageCircle className="w-3.5 h-3.5" />
+                            <span>WA Link</span>
+                          </button>
 
                           <button
                             type="button"
