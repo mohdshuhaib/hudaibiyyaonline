@@ -53,7 +53,7 @@ async function drawCardBackground(ctx: CanvasRenderingContext2D) {
   ctx.fillStyle = "#f8f7f2";
   ctx.fillRect(0, 0, W, H);
   try {
-    const bg = await loadImage("/card-bg.jpg");
+    const bg = await loadImage("/card-bg.png");
     const scale = Math.max(W / bg.width, H / bg.height);
     const drawW = bg.width * scale;
     const drawH = bg.height * scale;

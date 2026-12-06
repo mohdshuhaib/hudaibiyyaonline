@@ -27,7 +27,7 @@ function CardBackgroundImage() {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src="/card-bg.jpg"
+      src="/card-bg.png"
       alt=""
       style={{
         position: "absolute",
