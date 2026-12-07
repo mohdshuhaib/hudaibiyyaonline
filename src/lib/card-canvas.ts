@@ -187,20 +187,20 @@ export async function renderCardFrontPng(
   ctx.textBaseline = "top";
 
   // Right Column: Details
-  const labelX = 152 * S;
-  const colonX = 220 * S;
-  const valX = 232 * S;
+  const labelX = 148 * S;
+  const colonX = 228 * S;
+  const valX = 238 * S;
   const maxValW = W - valX - 24 * S;
-  let curY = 114 * S;
-  const rowGap = 18 * S;
+  let curY = 108 * S;
+  const rowGap = 16.5 * S;
 
   const drawRow = (label: string, value: string, bold = false) => {
     ctx.fillStyle = "#064e2b";
-    ctx.font = `800 ${10.8 * S}px Inter, Arial, sans-serif`;
+    ctx.font = `800 ${10 * S}px Inter, Arial, sans-serif`;
     ctx.fillText(label, labelX, curY);
     ctx.fillText(":", colonX, curY);
     ctx.fillStyle = "#0f172a";
-    ctx.font = `${bold ? 800 : 700} ${10.8 * S}px Inter, Arial, sans-serif`;
+    ctx.font = `${bold ? 800 : 700} ${10 * S}px Inter, Arial, sans-serif`;
     ctx.fillText(value, valX, curY, maxValW);
     curY += rowGap;
   };
@@ -208,34 +208,35 @@ export async function renderCardFrontPng(
   drawRow("NAME", member.full_name.toUpperCase(), true);
   drawRow("DOB", formatDobSlash(member.dob));
   drawRow("CONTACT", member.phone);
+  drawRow("BLOOD GROUP", member.blood_group || "—");
 
   // Address (wrapped)
   ctx.fillStyle = "#064e2b";
-  ctx.font = `800 ${10.8 * S}px Inter, Arial, sans-serif`;
+  ctx.font = `800 ${10 * S}px Inter, Arial, sans-serif`;
   ctx.fillText("ADDRESS", labelX, curY);
   ctx.fillText(":", colonX, curY);
   ctx.fillStyle = "#1e293b";
-  ctx.font = `600 ${9.8 * S}px Inter, Arial, sans-serif`;
+  ctx.font = `600 ${9.4 * S}px Inter, Arial, sans-serif`;
   wrapText(
     ctx,
     formatPermanentAddress(member).toUpperCase(),
     valX,
     curY,
     maxValW,
-    13.5 * S
+    12.5 * S
   );
 
   // Bottom-right Seal + QR Code
-  const qrBoxSize = 70 * S;
+  const qrBoxSize = 62 * S;
   const qrBoxX = W - 24 * S - qrBoxSize;
-  const qrBoxY = H - 22 * S - qrBoxSize;
+  const qrBoxY = H - 18 * S - qrBoxSize;
 
   // Draw seal.png left of QR code
   try {
     const seal = await loadImage("/seal.png");
-    const sealSize = 62 * S;
+    const sealSize = 56 * S;
     const sealX = qrBoxX - 10 * S - sealSize;
-    const sealY = H - 22 * S - sealSize;
+    const sealY = H - 18 * S - sealSize;
     const scale = Math.min(sealSize / seal.width, sealSize / seal.height);
     const drawW = seal.width * scale;
     const drawH = seal.height * scale;

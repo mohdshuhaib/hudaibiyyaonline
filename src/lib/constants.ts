@@ -15,6 +15,7 @@ export const MARITAL_STATUS_OPTIONS = [
 ];
 
 export const ISLAMIC_QUALIFICATION_OPTIONS = [
+  { value: "Hudaibi", label: "ഹുദൈബി (Hudaibi)" },
   { value: "Dars", label: "ദർസ് (Dars)" },
   { value: "MFB", label: "എം.എഫ്.ബി (MFB)" },
   { value: "Hudawi", label: "ഹുദവി (Hudawi)" },

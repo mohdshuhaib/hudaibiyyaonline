@@ -106,8 +106,8 @@ export function PvcIdCardFront({ member, siteUrl }: PvcIdCardProps) {
           zIndex: 2,
           display: "flex",
           alignItems: "flex-start",
-          gap: "20px",
-          padding: "56px 24px 14px 28px",
+          gap: "18px",
+          padding: "50px 24px 12px 28px",
           height: "calc(100% - 36px)",
           boxSizing: "border-box",
         }}
@@ -190,17 +190,17 @@ export function PvcIdCardFront({ member, siteUrl }: PvcIdCardProps) {
             flexDirection: "column",
             justifyContent: "space-between",
             height: "100%",
-            paddingTop: "14px",
+            paddingTop: "10px",
             boxSizing: "border-box",
           }}
         >
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "68px 10px 1fr",
-              rowGap: "4px",
-              fontSize: "10.5px",
-              lineHeight: 1.32,
+              gridTemplateColumns: "82px 8px 1fr",
+              rowGap: "3px",
+              fontSize: "10px",
+              lineHeight: 1.28,
               color: "#0f172a",
             }}
           >
@@ -218,13 +218,17 @@ export function PvcIdCardFront({ member, siteUrl }: PvcIdCardProps) {
             <span style={{ fontWeight: 800, color: "#064e2b" }}>:</span>
             <span style={{ fontWeight: 700 }}>{member.phone}</span>
 
+            <span style={{ fontWeight: 800, color: "#064e2b" }}>BLOOD GROUP</span>
+            <span style={{ fontWeight: 800, color: "#064e2b" }}>:</span>
+            <span style={{ fontWeight: 700 }}>{member.blood_group || "—"}</span>
+
             <span style={{ fontWeight: 800, color: "#064e2b" }}>ADDRESS</span>
             <span style={{ fontWeight: 800, color: "#064e2b" }}>:</span>
             <span
               style={{
                 fontWeight: 600,
-                fontSize: "9.8px",
-                lineHeight: 1.35,
+                fontSize: "9.4px",
+                lineHeight: 1.3,
                 wordBreak: "break-word",
                 color: "#1e293b",
               }}
@@ -240,7 +244,7 @@ export function PvcIdCardFront({ member, siteUrl }: PvcIdCardProps) {
               justifyContent: "flex-end",
               alignItems: "flex-end",
               gap: "10px",
-              paddingBottom: "6px",
+              paddingBottom: "4px",
             }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -248,8 +252,8 @@ export function PvcIdCardFront({ member, siteUrl }: PvcIdCardProps) {
               src="/seal.png"
               alt="Hudaibiyya Official Seal"
               style={{
-                width: "62px",
-                height: "62px",
+                width: "56px",
+                height: "56px",
                 objectFit: "contain",
               }}
             />
@@ -269,7 +273,7 @@ export function PvcIdCardFront({ member, siteUrl }: PvcIdCardProps) {
                 level="M"
                 fgColor="#0f172a"
                 bgColor="#ffffff"
-                style={{ width: "62px", height: "62px", display: "block" }}
+                style={{ width: "56px", height: "56px", display: "block" }}
               />
             </div>
           </div>
