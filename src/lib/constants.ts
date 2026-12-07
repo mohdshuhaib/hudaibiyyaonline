@@ -99,6 +99,7 @@ export const KERALA_DISTRICTS = [
   { value: "Wayanad", label: "വയനാട് (Wayanad)" },
   { value: "Kannur", label: "കണ്ണൂർ (Kannur)" },
   { value: "Kasaragod", label: "കാസർഗോഡ് (Kasaragod)" },
+  { value: "Kanyakumari", label: "കന്യാകുമാരി (Kanyakumari)" },
 ];
 
 export function formatPermanentAddress(member: {
