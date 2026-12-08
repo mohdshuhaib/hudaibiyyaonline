@@ -61,10 +61,10 @@ export async function POST(request: Request) {
 
     let nextGapSearch = 1;
     const getNextAvailableHudId = () => {
-      while (existingIds.has(`HUD-${String(nextGapSearch).padStart(4, "0")}`)) {
+      while (existingIds.has(`HICT-${String(nextGapSearch).padStart(3, "0")}`)) {
         nextGapSearch += 1;
       }
-      const id = `HUD-${String(nextGapSearch).padStart(4, "0")}`;
+      const id = `HICT-${String(nextGapSearch).padStart(3, "0")}`;
       nextGapSearch += 1;
       return id;
     };

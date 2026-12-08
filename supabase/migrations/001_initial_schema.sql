@@ -53,7 +53,7 @@ CREATE INDEX IF NOT EXISTS idx_members_status ON public.members (status);
 CREATE INDEX IF NOT EXISTS idx_members_phone ON public.members (phone);
 CREATE INDEX IF NOT EXISTS idx_members_created_at ON public.members (created_at DESC);
 
--- 2. Sequential Membership ID generator (HUD-0001, HUD-0002, ...) with gap reuse
+-- 2. Sequential Membership ID generator (HICT-001, HICT-002, ...) with gap reuse
 CREATE OR REPLACE FUNCTION public.get_next_membership_id()
 RETURNS TEXT
 LANGUAGE plpgsql
@@ -66,8 +66,8 @@ BEGIN
   SELECT COALESCE(
     MAX(
       CASE
-        WHEN membership_id ~ '^HUD-[0-9]+$'
-        THEN SUBSTRING(membership_id FROM 5)::INTEGER
+        WHEN membership_id ~ '^HICT-[0-9]+$'
+        THEN SUBSTRING(membership_id FROM 6)::INTEGER
         ELSE 0
       END
     ),
@@ -82,12 +82,12 @@ BEGIN
   WHERE NOT EXISTS (
     SELECT 1
     FROM public.members m
-    WHERE m.membership_id = 'HUD-' || LPAD(gs::TEXT, 4, '0')
+    WHERE m.membership_id = 'HICT-' || LPAD(gs::TEXT, 3, '0')
   )
   ORDER BY gs ASC
   LIMIT 1;
 
-  RETURN 'HUD-' || LPAD(next_num::TEXT, 4, '0');
+  RETURN 'HICT-' || LPAD(next_num::TEXT, 3, '0');
 END;
 $$;
 

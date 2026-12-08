@@ -490,7 +490,7 @@ export default function AdminDashboard({
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search by Name, Phone, or HUD-XXXX..."
+                placeholder="Search by Name, Phone, or HICT-001..."
                 className="w-full rounded-xl border border-slate-300 pl-10 pr-4 py-2.5 text-sm focus:border-blue-600 focus:outline-none"
               />
             </div>

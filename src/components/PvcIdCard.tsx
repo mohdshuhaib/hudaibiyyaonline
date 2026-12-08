@@ -178,11 +178,11 @@ export function PvcIdCardFront({ member, siteUrl }: PvcIdCardProps) {
               boxSizing: "border-box",
             }}
           >
-            ID : {member.membership_id ?? "HUD-0000"}
+            ID : {member.membership_id ?? "HICT-000"}
           </div>
         </div>
 
-        {/* Center/Right Column: Member Details + Seal & QR */}
+        {/* Center/Right Column: Member Details + Signature, Seal & QR */}
         <div
           style={{
             flex: 1,
@@ -237,23 +237,54 @@ export function PvcIdCardFront({ member, siteUrl }: PvcIdCardProps) {
             </span>
           </div>
 
-          {/* Bottom-right Seal + QR Code */}
+          {/* Bottom-right Chairman Sign + Seal + QR Code */}
           <div
             style={{
               display: "flex",
               justifyContent: "flex-end",
               alignItems: "flex-end",
-              gap: "10px",
+              gap: "12px",
               paddingBottom: "4px",
             }}
           >
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: "1px",
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/sign.png"
+                alt="Chairman Signature"
+                style={{
+                  width: "64px",
+                  height: "32px",
+                  objectFit: "contain",
+                }}
+              />
+              <span
+                style={{
+                  fontSize: "7.5px",
+                  fontWeight: 800,
+                  color: "#064e2b",
+                  letterSpacing: "0.3px",
+                  textTransform: "uppercase",
+                }}
+              >
+                Chairman
+              </span>
+            </div>
+
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/seal.png"
               alt="Hudaibiyya Official Seal"
               style={{
-                width: "56px",
-                height: "56px",
+                width: "54px",
+                height: "54px",
                 objectFit: "contain",
               }}
             />
@@ -273,7 +304,7 @@ export function PvcIdCardFront({ member, siteUrl }: PvcIdCardProps) {
                 level="M"
                 fgColor="#0f172a"
                 bgColor="#ffffff"
-                style={{ width: "56px", height: "56px", display: "block" }}
+                style={{ width: "54px", height: "54px", display: "block" }}
               />
             </div>
           </div>
@@ -301,7 +332,7 @@ export function PvcIdCardBack() {
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "space-between",
-        padding: "86px 24px 16px 24px",
+        padding: "78px 24px 16px 24px",
         boxSizing: "border-box",
         fontFamily: "Inter, Arial, sans-serif",
       }}
@@ -314,7 +345,7 @@ export function PvcIdCardBack() {
           position: "relative",
           zIndex: 2,
           textAlign: "center",
-          fontSize: "15px",
+          fontSize: "15.5px",
           fontWeight: 800,
           lineHeight: 1.22,
           color: "#064e2b",
@@ -325,36 +356,19 @@ export function PvcIdCardBack() {
         <div>Charitable Trust</div>
       </div>
 
-      {/* Centered Circular Trust Logo (/logo.png) */}
-      <div
+      {/* Centered Trust Logo (/logo.png) without round frame */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/logo.png"
+        alt="Hudaibiyya Islamic Charitable Trust Logo"
         style={{
           position: "relative",
           zIndex: 2,
-          width: "96px",
-          height: "96px",
-          borderRadius: "9999px",
-          backgroundColor: "#ffffff",
-          border: "3px solid #d49b27",
-          boxShadow: "0 6px 18px rgba(6, 78, 43, 0.22)",
-          overflow: "hidden",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          padding: "7px",
-          boxSizing: "border-box",
+          width: "126px",
+          height: "126px",
+          objectFit: "contain",
         }}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/logo.png"
-          alt="Hudaibiyya Islamic Charitable Trust Logo"
-          style={{
-            width: "100%",
-            height: "100%",
-            objectFit: "contain",
-          }}
-        />
-      </div>
+      />
 
       {/* Bottom notice text */}
       <div

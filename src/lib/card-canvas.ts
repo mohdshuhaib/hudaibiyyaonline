@@ -179,7 +179,7 @@ export async function renderCardFrontPng(
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(
-    `ID : ${member.membership_id ?? "HUD-0000"}`,
+    `ID : ${member.membership_id ?? "HICT-000"}`,
     pillX + pillW / 2,
     pillY + pillH / 2
   );
@@ -226,17 +226,45 @@ export async function renderCardFrontPng(
     12.5 * S
   );
 
-  // Bottom-right Seal + QR Code
-  const qrBoxSize = 62 * S;
+  // Bottom-right Chairman Sign + Seal + QR Code
+  const qrBoxSize = 60 * S;
   const qrBoxX = W - 24 * S - qrBoxSize;
-  const qrBoxY = H - 18 * S - qrBoxSize;
+  const qrBoxY = H - 16 * S - qrBoxSize;
 
-  // Draw seal.png left of QR code
+  const sealSize = 54 * S;
+  const sealX = qrBoxX - 12 * S - sealSize;
+  const sealY = H - 16 * S - sealSize;
+
+  // Draw sign.png + "CHAIRMAN" left of seal
+  try {
+    const sign = await loadImage("/sign.png");
+    const signW = 64 * S;
+    const signH = 32 * S;
+    const signX = sealX - 12 * S - signW;
+    const signY = H - 27 * S - signH;
+    const scale = Math.min(signW / sign.width, signH / sign.height);
+    const drawW = sign.width * scale;
+    const drawH = sign.height * scale;
+    ctx.drawImage(
+      sign,
+      signX + (signW - drawW) / 2,
+      signY + (signH - drawH) / 2,
+      drawW,
+      drawH
+    );
+
+    ctx.fillStyle = "#064e2b";
+    ctx.font = `800 ${7.5 * S}px Inter, Arial, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.fillText("CHAIRMAN", signX + signW / 2, H - 25 * S);
+    ctx.textAlign = "left";
+  } catch {
+    // Ignore if sign fails
+  }
+
+  // Draw seal.png
   try {
     const seal = await loadImage("/seal.png");
-    const sealSize = 56 * S;
-    const sealX = qrBoxX - 10 * S - sealSize;
-    const sealY = H - 18 * S - sealSize;
     const scale = Math.min(sealSize / seal.width, sealSize / seal.height);
     const drawW = seal.width * scale;
     const drawH = seal.height * scale;
@@ -284,36 +312,21 @@ export async function renderCardBackPng(): Promise<string> {
 
   // Above center logo: Hudaibiyya Islamic / Charitable Trust
   ctx.fillStyle = "#064e2b";
-  ctx.font = `800 ${15 * S}px Inter, Arial, sans-serif`;
+  ctx.font = `800 ${15.5 * S}px Inter, Arial, sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("Hudaibiyya Islamic", cx, 98 * S);
-  ctx.fillText("Charitable Trust", cx, 117 * S);
+  ctx.fillText("Hudaibiyya Islamic", cx, 88 * S);
+  ctx.fillText("Charitable Trust", cx, 108 * S);
 
-  // Center Circular Trust Logo (/logo.png)
-  const cy = 198 * S;
-  const radius = 48 * S;
-
-  ctx.beginPath();
-  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-  ctx.fillStyle = "#ffffff";
-  ctx.fill();
-  ctx.lineWidth = 3.5 * S;
-  ctx.strokeStyle = "#d49b27";
-  ctx.stroke();
-
+  // Center Trust Logo (/logo.png) without round frame
   try {
     const logo = await loadImage("/logo.png");
-    const innerSize = (radius - 8 * S) * 2;
-    const scale = Math.min(innerSize / logo.width, innerSize / logo.height);
+    const logoBox = 126 * S;
+    const cy = 196 * S;
+    const scale = Math.min(logoBox / logo.width, logoBox / logo.height);
     const drawW = logo.width * scale;
     const drawH = logo.height * scale;
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(cx, cy, radius - 3 * S, 0, Math.PI * 2);
-    ctx.clip();
     ctx.drawImage(logo, cx - drawW / 2, cy - drawH / 2, drawW, drawH);
-    ctx.restore();
   } catch {
     // Ignore if logo fails to load
   }
@@ -325,7 +338,7 @@ export async function renderCardBackPng(): Promise<string> {
   ctx.fillText(
     "This identity card is required for all matters related to Hudaibiyya.",
     cx,
-    H - 28 * S
+    H - 24 * S
   );
 
   return canvas.toDataURL("image/png", 1.0);
