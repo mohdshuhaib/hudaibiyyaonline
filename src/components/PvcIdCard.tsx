@@ -23,11 +23,11 @@ function formatDobSlash(dateStr: string): string {
   }
 }
 
-function CardBackgroundImage() {
+function CardBackgroundImage({ src = "/card-bg.png" }: { src?: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src="/card-bg.png"
+      src={src}
       alt=""
       style={{
         position: "absolute",
@@ -182,7 +182,7 @@ export function PvcIdCardFront({ member, siteUrl }: PvcIdCardProps) {
           </div>
         </div>
 
-        {/* Center/Right Column: Member Details + Signature, Seal & QR */}
+        {/* Center/Right Column: Member Details + QR */}
         <div
           style={{
             flex: 1,
@@ -190,7 +190,7 @@ export function PvcIdCardFront({ member, siteUrl }: PvcIdCardProps) {
             flexDirection: "column",
             justifyContent: "space-between",
             height: "100%",
-            paddingTop: "10px",
+            paddingTop: "8px",
             boxSizing: "border-box",
           }}
         >
@@ -198,101 +198,58 @@ export function PvcIdCardFront({ member, siteUrl }: PvcIdCardProps) {
             style={{
               display: "grid",
               gridTemplateColumns: "82px 8px 1fr",
-              rowGap: "3px",
+              rowGap: "7px",
               fontSize: "10px",
-              lineHeight: 1.28,
+              lineHeight: 1.32,
               color: "#0f172a",
             }}
           >
-            <span style={{ fontWeight: 800, color: "#064e2b" }}>NAME</span>
-            <span style={{ fontWeight: 800, color: "#064e2b" }}>:</span>
-            <span style={{ fontWeight: 800, textTransform: "uppercase", color: "#0f172a" }}>
+            <span style={{ fontWeight: 700, color: "#064e2b" }}>NAME</span>
+            <span style={{ fontWeight: 700, color: "#064e2b" }}>:</span>
+            <span style={{ fontWeight: 600, textTransform: "uppercase", color: "#0f172a" }}>
               {member.full_name}
             </span>
 
-            <span style={{ fontWeight: 800, color: "#064e2b" }}>DOB</span>
-            <span style={{ fontWeight: 800, color: "#064e2b" }}>:</span>
-            <span style={{ fontWeight: 700 }}>{formatDobSlash(member.dob)}</span>
+            <span style={{ fontWeight: 700, color: "#064e2b" }}>DOB</span>
+            <span style={{ fontWeight: 700, color: "#064e2b" }}>:</span>
+            <span style={{ fontWeight: 600 }}>{formatDobSlash(member.dob)}</span>
 
-            <span style={{ fontWeight: 800, color: "#064e2b" }}>CONTACT</span>
-            <span style={{ fontWeight: 800, color: "#064e2b" }}>:</span>
-            <span style={{ fontWeight: 700 }}>{member.phone}</span>
+            <span style={{ fontWeight: 700, color: "#064e2b" }}>CONTACT</span>
+            <span style={{ fontWeight: 700, color: "#064e2b" }}>:</span>
+            <span style={{ fontWeight: 600 }}>{member.phone}</span>
 
-            <span style={{ fontWeight: 800, color: "#064e2b" }}>BLOOD GROUP</span>
-            <span style={{ fontWeight: 800, color: "#064e2b" }}>:</span>
-            <span style={{ fontWeight: 700 }}>{member.blood_group || "—"}</span>
+            <span style={{ fontWeight: 700, color: "#064e2b" }}>BLOOD GROUP</span>
+            <span style={{ fontWeight: 700, color: "#064e2b" }}>:</span>
+            <span style={{ fontWeight: 600 }}>{member.blood_group || "—"}</span>
 
-            <span style={{ fontWeight: 800, color: "#064e2b" }}>ADDRESS</span>
-            <span style={{ fontWeight: 800, color: "#064e2b" }}>:</span>
+            <span style={{ fontWeight: 700, color: "#064e2b" }}>ADDRESS</span>
+            <span style={{ fontWeight: 700, color: "#064e2b" }}>:</span>
             <span
               style={{
                 fontWeight: 600,
                 fontSize: "9.4px",
-                lineHeight: 1.3,
+                lineHeight: 1.34,
                 wordBreak: "break-word",
-                color: "#1e293b",
+                color: "#0f172a",
               }}
             >
               {fullAddress}
             </span>
           </div>
 
-          {/* Bottom-right Chairman Sign + Seal + QR Code */}
+          {/* Bottom-right QR Code */}
           <div
             style={{
               display: "flex",
               justifyContent: "flex-end",
               alignItems: "flex-end",
-              gap: "12px",
-              paddingBottom: "4px",
+              paddingBottom: "2px",
             }}
           >
             <div
               style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                gap: "1px",
-              }}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/sign.png"
-                alt="Chairman Signature"
-                style={{
-                  width: "64px",
-                  height: "32px",
-                  objectFit: "contain",
-                }}
-              />
-              <span
-                style={{
-                  fontSize: "7.5px",
-                  fontWeight: 800,
-                  color: "#064e2b",
-                  letterSpacing: "0.3px",
-                  textTransform: "uppercase",
-                }}
-              >
-                Chairman
-              </span>
-            </div>
-
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/seal.png"
-              alt="Hudaibiyya Official Seal"
-              style={{
-                width: "54px",
-                height: "54px",
-                objectFit: "contain",
-              }}
-            />
-
-            <div
-              style={{
                 backgroundColor: "#ffffff",
-                padding: "4px",
+                padding: "3.5px",
                 borderRadius: "6px",
                 border: "1px solid #cbd5e1",
                 boxShadow: "0 2px 6px rgba(0,0,0,0.12)",
@@ -300,11 +257,11 @@ export function PvcIdCardFront({ member, siteUrl }: PvcIdCardProps) {
             >
               <QRCodeCanvas
                 value={verifyUrl}
-                size={160}
+                size={320}
                 level="M"
                 fgColor="#0f172a"
                 bgColor="#ffffff"
-                style={{ width: "54px", height: "54px", display: "block" }}
+                style={{ width: "52px", height: "52px", display: "block" }}
               />
             </div>
           </div>
@@ -315,7 +272,7 @@ export function PvcIdCardFront({ member, siteUrl }: PvcIdCardProps) {
 }
 
 /**
- * Landscape CR80 / ATM Card — Back (Logo Side)
+ * Landscape CR80 / ATM Card — Back (Logo, Two Signatures & Bottom Center Seal)
  * Size: 85.6mm x 54mm (514px x 324px)
  */
 export function PvcIdCardBack() {
@@ -332,57 +289,170 @@ export function PvcIdCardBack() {
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "space-between",
-        padding: "78px 24px 16px 24px",
+        padding: "70px 28px 12px 28px",
         boxSizing: "border-box",
         fontFamily: "Inter, Arial, sans-serif",
       }}
     >
-      <CardBackgroundImage />
+      <CardBackgroundImage src="/card-bg2.png" />
 
-      {/* Title above center logo (broken at Charitable) */}
+      {/* Top Block: Smooth Rainbow Arch Heading hugging right above Logo */}
       <div
         style={{
           position: "relative",
           zIndex: 2,
-          textAlign: "center",
-          fontSize: "15.5px",
-          fontWeight: 800,
-          lineHeight: 1.22,
-          color: "#064e2b",
-          letterSpacing: "0.3px",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
         }}
       >
-        <div>Hudaibiyya Islamic</div>
-        <div>Charitable Trust</div>
+        <svg
+          width="340"
+          height="50"
+          viewBox="0 0 340 50"
+          style={{ overflow: "visible", display: "block" }}
+        >
+          <defs>
+            <path
+              id="hictRainbowArch"
+              d="M 18,46 A 225,115 0 0,1 322,46"
+              fill="none"
+            />
+          </defs>
+          <text
+            fill="#043b20"
+            fontSize="13.8"
+            fontWeight="900"
+            letterSpacing="0.2"
+          >
+            <textPath
+              href="#hictRainbowArch"
+              startOffset="50%"
+              textAnchor="middle"
+            >
+              HUDAIBIYYA ISLAMIC CHARITABLE TRUST
+            </textPath>
+          </text>
+        </svg>
+
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/logo.png"
+          alt="Hudaibiyya Islamic Charitable Trust Logo"
+          style={{
+            width: "114px",
+            height: "114px",
+            objectFit: "contain",
+            marginTop: "-22px",
+          }}
+        />
       </div>
 
-      {/* Centered Trust Logo (/logo.png) without round frame */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/logo.png"
-        alt="Hudaibiyya Islamic Charitable Trust Logo"
-        style={{
-          position: "relative",
-          zIndex: 2,
-          width: "126px",
-          height: "126px",
-          objectFit: "contain",
-        }}
-      />
-
-      {/* Bottom notice text */}
+      {/* Bottom Row: Left Sign (Gen. Secretary), Center Seal (seal.png), Right Sign (Chairman) + Notice */}
       <div
         style={{
           position: "relative",
           zIndex: 2,
-          textAlign: "center",
-          fontSize: "9.5px",
-          fontWeight: 700,
-          color: "#064e2b",
-          letterSpacing: "0.15px",
+          width: "100%",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: "6px",
         }}
       >
-        This identity card is required for all matters related to Hudaibiyya.
+        <div
+          style={{
+            width: "100%",
+            display: "flex",
+            alignItems: "flex-end",
+            justifyContent: "space-between",
+            padding: "0 18px",
+            boxSizing: "border-box",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: "1px",
+            }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/sign1.png"
+              alt="Gen. Secretary Signature"
+              style={{
+                width: "76px",
+                height: "32px",
+                objectFit: "contain",
+              }}
+            />
+            <span
+              style={{
+                fontSize: "7.5px",
+                fontWeight: 600,
+                color: "#334155",
+                letterSpacing: "0.25px",
+              }}
+            >
+              Gen. Secretary
+            </span>
+          </div>
+
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/seal.png"
+            alt="Hudaibiyya Official Seal"
+            style={{
+              width: "52px",
+              height: "52px",
+              objectFit: "contain",
+            }}
+          />
+
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: "1px",
+            }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/sign2.png"
+              alt="Chairman Signature"
+              style={{
+                width: "76px",
+                height: "32px",
+                objectFit: "contain",
+              }}
+            />
+            <span
+              style={{
+                fontSize: "7.5px",
+                fontWeight: 600,
+                color: "#334155",
+                letterSpacing: "0.25px",
+              }}
+            >
+              Chairman
+            </span>
+          </div>
+        </div>
+
+        <div
+          style={{
+            textAlign: "center",
+            fontSize: "9.2px",
+            fontWeight: 700,
+            color: "#064e2b",
+            letterSpacing: "0.15px",
+          }}
+        >
+          This identity card is required for all matters related to Hudaibiyya.
+        </div>
       </div>
     </div>
   );

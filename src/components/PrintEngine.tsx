@@ -94,10 +94,10 @@ export default function PrintEngine({
         const frontImg = await captureFrontPng(m);
 
         if (i > 0) pdf.addPage([85.6, 54], "landscape");
-        pdf.addImage(frontImg, "PNG", 0, 0, 85.6, 54);
+        pdf.addImage(frontImg, "PNG", 0, 0, 85.6, 54, undefined, "NONE");
 
         pdf.addPage([85.6, 54], "landscape");
-        pdf.addImage(backImg, "PNG", 0, 0, 85.6, 54);
+        pdf.addImage(backImg, "PNG", 0, 0, 85.6, 54, undefined, "NONE");
       }
 
       pdf.save(`hudaibiyya-atm-cards-${selectedMembers.length}.pdf`);
@@ -143,7 +143,7 @@ export default function PrintEngine({
         const x = marginLeft + col * (cardW + gapX);
         const y = marginTop + row * (cardH + gapY);
 
-        pdf.addImage(frontImg, "PNG", x, y, cardW, cardH);
+        pdf.addImage(frontImg, "PNG", x, y, cardW, cardH, undefined, "NONE");
       }
 
       // Back sheet page (8 backs for duplex alignment)
@@ -155,7 +155,7 @@ export default function PrintEngine({
         const row = Math.floor(j / 2);
         const x = marginLeft + col * (cardW + gapX);
         const y = marginTop + row * (cardH + gapY);
-        pdf.addImage(backImg, "PNG", x, y, cardW, cardH);
+        pdf.addImage(backImg, "PNG", x, y, cardW, cardH, undefined, "NONE");
       }
 
       pdf.save(`hudaibiyya-a4-sheet-${selectedMembers.length}.pdf`);

@@ -1,9 +1,14 @@
 import { formatPermanentAddress } from "@/lib/constants";
 import type { Member } from "@/types/member";
 
-const W = 1011; // 85.6mm @ 300 DPI
-const H = 638;  // 54mm @ 300 DPI
+const W = 2022; // 85.6mm @ 600 DPI (Maximum Print Clarity)
+const H = 1276; // 54mm @ 600 DPI
 const S = W / 514; // Scale factor from 514x324 design coordinates
+
+function enableHighQualitySmoothing(ctx: CanvasRenderingContext2D) {
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+}
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -49,11 +54,14 @@ function drawRoundedRect(
   ctx.closePath();
 }
 
-async function drawCardBackground(ctx: CanvasRenderingContext2D) {
+async function drawCardBackground(
+  ctx: CanvasRenderingContext2D,
+  src = "/card-bg.png"
+) {
   ctx.fillStyle = "#f8f7f2";
   ctx.fillRect(0, 0, W, H);
   try {
-    const bg = await loadImage("/card-bg.png");
+    const bg = await loadImage(src);
     const scale = Math.max(W / bg.width, H / bg.height);
     const drawW = bg.width * scale;
     const drawH = bg.height * scale;
@@ -100,6 +108,7 @@ export async function renderCardFrontPng(
   canvas.height = H;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Could not initialize 2D canvas");
+  enableHighQualitySmoothing(ctx);
 
   await drawCardBackground(ctx);
 
@@ -186,36 +195,36 @@ export async function renderCardFrontPng(
   ctx.textAlign = "left";
   ctx.textBaseline = "top";
 
-  // Right Column: Details
+  // Right Column: Details (uniform fontWeight: 600, generous professional row spacing)
   const labelX = 148 * S;
   const colonX = 228 * S;
   const valX = 238 * S;
   const maxValW = W - valX - 24 * S;
-  let curY = 108 * S;
-  const rowGap = 16.5 * S;
+  let curY = 104 * S;
+  const rowGap = 20 * S;
 
-  const drawRow = (label: string, value: string, bold = false) => {
+  const drawRow = (label: string, value: string) => {
     ctx.fillStyle = "#064e2b";
-    ctx.font = `800 ${10 * S}px Inter, Arial, sans-serif`;
+    ctx.font = `700 ${10 * S}px Inter, Arial, sans-serif`;
     ctx.fillText(label, labelX, curY);
     ctx.fillText(":", colonX, curY);
     ctx.fillStyle = "#0f172a";
-    ctx.font = `${bold ? 800 : 700} ${10 * S}px Inter, Arial, sans-serif`;
+    ctx.font = `600 ${10 * S}px Inter, Arial, sans-serif`;
     ctx.fillText(value, valX, curY, maxValW);
     curY += rowGap;
   };
 
-  drawRow("NAME", member.full_name.toUpperCase(), true);
+  drawRow("NAME", member.full_name.toUpperCase());
   drawRow("DOB", formatDobSlash(member.dob));
   drawRow("CONTACT", member.phone);
   drawRow("BLOOD GROUP", member.blood_group || "—");
 
   // Address (wrapped)
   ctx.fillStyle = "#064e2b";
-  ctx.font = `800 ${10 * S}px Inter, Arial, sans-serif`;
+  ctx.font = `700 ${10 * S}px Inter, Arial, sans-serif`;
   ctx.fillText("ADDRESS", labelX, curY);
   ctx.fillText(":", colonX, curY);
-  ctx.fillStyle = "#1e293b";
+  ctx.fillStyle = "#0f172a";
   ctx.font = `600 ${9.4 * S}px Inter, Arial, sans-serif`;
   wrapText(
     ctx,
@@ -223,61 +232,13 @@ export async function renderCardFrontPng(
     valX,
     curY,
     maxValW,
-    12.5 * S
+    13 * S
   );
 
-  // Bottom-right Chairman Sign + Seal + QR Code
-  const qrBoxSize = 60 * S;
+  // Bottom-right QR Code
+  const qrBoxSize = 54 * S;
   const qrBoxX = W - 24 * S - qrBoxSize;
-  const qrBoxY = H - 16 * S - qrBoxSize;
-
-  const sealSize = 54 * S;
-  const sealX = qrBoxX - 12 * S - sealSize;
-  const sealY = H - 16 * S - sealSize;
-
-  // Draw sign.png + "CHAIRMAN" left of seal
-  try {
-    const sign = await loadImage("/sign.png");
-    const signW = 64 * S;
-    const signH = 32 * S;
-    const signX = sealX - 12 * S - signW;
-    const signY = H - 27 * S - signH;
-    const scale = Math.min(signW / sign.width, signH / sign.height);
-    const drawW = sign.width * scale;
-    const drawH = sign.height * scale;
-    ctx.drawImage(
-      sign,
-      signX + (signW - drawW) / 2,
-      signY + (signH - drawH) / 2,
-      drawW,
-      drawH
-    );
-
-    ctx.fillStyle = "#064e2b";
-    ctx.font = `800 ${7.5 * S}px Inter, Arial, sans-serif`;
-    ctx.textAlign = "center";
-    ctx.fillText("CHAIRMAN", signX + signW / 2, H - 25 * S);
-    ctx.textAlign = "left";
-  } catch {
-    // Ignore if sign fails
-  }
-
-  // Draw seal.png
-  try {
-    const seal = await loadImage("/seal.png");
-    const scale = Math.min(sealSize / seal.width, sealSize / seal.height);
-    const drawW = seal.width * scale;
-    const drawH = seal.height * scale;
-    ctx.drawImage(
-      seal,
-      sealX + (sealSize - drawW) / 2,
-      sealY + (sealSize - drawH) / 2,
-      drawW,
-      drawH
-    );
-  } catch {
-    // Ignore if seal fails
-  }
+  const qrBoxY = H - 14 * S - qrBoxSize;
 
   if (qrCanvas) {
     drawRoundedRect(ctx, qrBoxX, qrBoxY, qrBoxSize, qrBoxSize, 6 * S);
@@ -305,24 +266,43 @@ export async function renderCardBackPng(): Promise<string> {
   canvas.height = H;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Could not initialize 2D canvas");
+  enableHighQualitySmoothing(ctx);
 
-  await drawCardBackground(ctx);
+  await drawCardBackground(ctx, "/card-bg2.png");
 
   const cx = W / 2;
 
-  // Above center logo: Hudaibiyya Islamic / Charitable Trust
-  ctx.fillStyle = "#064e2b";
-  ctx.font = `800 ${15.5 * S}px Inter, Arial, sans-serif`;
+  // Rainbow Arch Heading: HUDAIBIYYA ISLAMIC CHARITABLE TRUST
+  const archText = "HUDAIBIYYA ISLAMIC CHARITABLE TRUST";
+  ctx.fillStyle = "#043b20";
+  ctx.font = `900 ${13.8 * S}px Inter, Arial, sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("Hudaibiyya Islamic", cx, 88 * S);
-  ctx.fillText("Charitable Trust", cx, 108 * S);
 
-  // Center Trust Logo (/logo.png) without round frame
+  const archRadius = 215 * S;
+  const archCenterY = 302 * S;
+  const charWidths = Array.from(archText).map(
+    (ch) => ctx.measureText(ch).width + 0.15 * S
+  );
+  const totalArcLen = charWidths.reduce((a, b) => a + b, 0);
+  let curAngle = -totalArcLen / (2 * archRadius);
+
+  for (let i = 0; i < archText.length; i++) {
+    const halfStep = charWidths[i] / (2 * archRadius);
+    curAngle += halfStep;
+    ctx.save();
+    ctx.translate(cx, archCenterY);
+    ctx.rotate(curAngle);
+    ctx.fillText(archText[i], 0, -archRadius);
+    ctx.restore();
+    curAngle += halfStep;
+  }
+
+  // Trust Logo (/logo.png)
   try {
     const logo = await loadImage("/logo.png");
-    const logoBox = 126 * S;
-    const cy = 196 * S;
+    const logoBox = 114 * S;
+    const cy = 166 * S;
     const scale = Math.min(logoBox / logo.width, logoBox / logo.height);
     const drawW = logo.width * scale;
     const drawH = logo.height * scale;
@@ -331,14 +311,84 @@ export async function renderCardBackPng(): Promise<string> {
     // Ignore if logo fails to load
   }
 
+  // Bottom Row: Left Sign (/sign1.png -> Gen. Secretary), Center Seal, Right Sign (/sign2.png -> Chairman)
+  try {
+    const sign1 = await loadImage("/sign1.png");
+    const signW = 76 * S;
+    const signH = 32 * S;
+    const signX = 46 * S;
+    const signY = H - 82 * S;
+    const scale = Math.min(signW / sign1.width, signH / sign1.height);
+    const drawW = sign1.width * scale;
+    const drawH = sign1.height * scale;
+    ctx.drawImage(
+      sign1,
+      signX + (signW - drawW) / 2,
+      signY + (signH - drawH) / 2,
+      drawW,
+      drawH
+    );
+
+    ctx.fillStyle = "#334155";
+    ctx.font = `600 ${7.5 * S}px Inter, Arial, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.fillText("Gen. Secretary", signX + signW / 2, H - 43 * S);
+  } catch {
+    // Ignore if sign fails
+  }
+
+  try {
+    const seal = await loadImage("/seal.png");
+    const sealSize = 52 * S;
+    const sealX = cx - sealSize / 2;
+    const sealY = H - 90 * S;
+    const scale = Math.min(sealSize / seal.width, sealSize / seal.height);
+    const drawW = seal.width * scale;
+    const drawH = seal.height * scale;
+    ctx.drawImage(
+      seal,
+      sealX + (sealSize - drawW) / 2,
+      sealY + (sealSize - drawH) / 2,
+      drawW,
+      drawH
+    );
+  } catch {
+    // Ignore if seal fails
+  }
+
+  try {
+    const sign2 = await loadImage("/sign2.png");
+    const signW = 76 * S;
+    const signH = 32 * S;
+    const signX = W - 46 * S - signW;
+    const signY = H - 82 * S;
+    const scale = Math.min(signW / sign2.width, signH / sign2.height);
+    const drawW = sign2.width * scale;
+    const drawH = sign2.height * scale;
+    ctx.drawImage(
+      sign2,
+      signX + (signW - drawW) / 2,
+      signY + (signH - drawH) / 2,
+      drawW,
+      drawH
+    );
+
+    ctx.fillStyle = "#334155";
+    ctx.font = `600 ${7.5 * S}px Inter, Arial, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.fillText("Chairman", signX + signW / 2, H - 43 * S);
+  } catch {
+    // Ignore if sign2 fails
+  }
+
   // Bottom notice text
   ctx.fillStyle = "#064e2b";
-  ctx.font = `700 ${9.5 * S}px Inter, Arial, sans-serif`;
+  ctx.font = `700 ${9.2 * S}px Inter, Arial, sans-serif`;
   ctx.textAlign = "center";
   ctx.fillText(
     "This identity card is required for all matters related to Hudaibiyya.",
     cx,
-    H - 24 * S
+    H - 18 * S
   );
 
   return canvas.toDataURL("image/png", 1.0);
