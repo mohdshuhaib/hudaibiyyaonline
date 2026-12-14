@@ -296,7 +296,7 @@ export function PvcIdCardBack() {
     >
       <CardBackgroundImage src="/card-bg2.png" />
 
-      {/* Top Block: Smooth Rainbow Arch Heading hugging right above Logo */}
+      {/* Top Block: Straight 2-line Heading + Logo */}
       <div
         style={{
           position: "relative",
@@ -304,46 +304,31 @@ export function PvcIdCardBack() {
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
+          gap: "8px",
         }}
       >
-        <svg
-          width="340"
-          height="50"
-          viewBox="0 0 340 50"
-          style={{ overflow: "visible", display: "block" }}
+        <div
+          style={{
+            textAlign: "center",
+            fontSize: "15.5px",
+            fontWeight: 900,
+            lineHeight: 1.22,
+            color: "#043b20",
+            letterSpacing: "0.3px",
+          }}
         >
-          <defs>
-            <path
-              id="hictRainbowArch"
-              d="M 18,46 A 225,115 0 0,1 322,46"
-              fill="none"
-            />
-          </defs>
-          <text
-            fill="#043b20"
-            fontSize="13.8"
-            fontWeight="900"
-            letterSpacing="0.2"
-          >
-            <textPath
-              href="#hictRainbowArch"
-              startOffset="50%"
-              textAnchor="middle"
-            >
-              HUDAIBIYYA ISLAMIC CHARITABLE TRUST
-            </textPath>
-          </text>
-        </svg>
+          <div>Jamia Hudaibiyya Islamic</div>
+          <div>Charitable Trust</div>
+        </div>
 
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/logo.png"
           alt="Hudaibiyya Islamic Charitable Trust Logo"
           style={{
-            width: "114px",
-            height: "114px",
+            width: "106px",
+            height: "106px",
             objectFit: "contain",
-            marginTop: "-22px",
           }}
         />
       </div>

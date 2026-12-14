@@ -272,37 +272,19 @@ export async function renderCardBackPng(): Promise<string> {
 
   const cx = W / 2;
 
-  // Rainbow Arch Heading: HUDAIBIYYA ISLAMIC CHARITABLE TRUST
-  const archText = "HUDAIBIYYA ISLAMIC CHARITABLE TRUST";
+  // Straight 2-line Heading: Jamia Hudaibiyya Islamic / Charitable Trust
   ctx.fillStyle = "#043b20";
-  ctx.font = `900 ${13.8 * S}px Inter, Arial, sans-serif`;
+  ctx.font = `900 ${15.5 * S}px Inter, Arial, sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-
-  const archRadius = 215 * S;
-  const archCenterY = 302 * S;
-  const charWidths = Array.from(archText).map(
-    (ch) => ctx.measureText(ch).width + 0.15 * S
-  );
-  const totalArcLen = charWidths.reduce((a, b) => a + b, 0);
-  let curAngle = -totalArcLen / (2 * archRadius);
-
-  for (let i = 0; i < archText.length; i++) {
-    const halfStep = charWidths[i] / (2 * archRadius);
-    curAngle += halfStep;
-    ctx.save();
-    ctx.translate(cx, archCenterY);
-    ctx.rotate(curAngle);
-    ctx.fillText(archText[i], 0, -archRadius);
-    ctx.restore();
-    curAngle += halfStep;
-  }
+  ctx.fillText("Jamia Hudaibiyya Islamic", cx, 74 * S);
+  ctx.fillText("Charitable Trust", cx, 93 * S);
 
   // Trust Logo (/logo.png)
   try {
     const logo = await loadImage("/logo.png");
-    const logoBox = 114 * S;
-    const cy = 166 * S;
+    const logoBox = 106 * S;
+    const cy = 160 * S;
     const scale = Math.min(logoBox / logo.width, logoBox / logo.height);
     const drawW = logo.width * scale;
     const drawH = logo.height * scale;
