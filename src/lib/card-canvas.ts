@@ -203,18 +203,18 @@ export async function renderCardFrontPng(
   let curY = 104 * S;
   const rowGap = 20 * S;
 
-  const drawRow = (label: string, value: string) => {
+  const drawRow = (label: string, value: string, isBold = false) => {
     ctx.fillStyle = "#064e2b";
     ctx.font = `700 ${10 * S}px Inter, Arial, sans-serif`;
     ctx.fillText(label, labelX, curY);
     ctx.fillText(":", colonX, curY);
     ctx.fillStyle = "#0f172a";
-    ctx.font = `600 ${10 * S}px Inter, Arial, sans-serif`;
+    ctx.font = `${isBold ? 800 : 600} ${10 * S}px Inter, Arial, sans-serif`;
     ctx.fillText(value, valX, curY, maxValW);
     curY += rowGap;
   };
 
-  drawRow("NAME", member.full_name.toUpperCase());
+  drawRow("NAME", member.full_name.toUpperCase(), true);
   drawRow("DOB", formatDobSlash(member.dob));
   drawRow("CONTACT", member.phone);
   drawRow("BLOOD GROUP", member.blood_group || "—");
@@ -272,11 +272,11 @@ export async function renderCardBackPng(): Promise<string> {
 
   const cx = W / 2;
 
-  // 1. Trust Logo (/logo.png) on Top
+  // 1. Trust Logo (/logo.png) centered slightly lower and larger
   try {
     const logo = await loadImage("/logo.png");
-    const logoBox = 82 * S;
-    const cy = 103 * S;
+    const logoBox = 94 * S;
+    const cy = 119 * S;
     const scale = Math.min(logoBox / logo.width, logoBox / logo.height);
     const drawW = logo.width * scale;
     const drawH = logo.height * scale;
@@ -285,13 +285,13 @@ export async function renderCardBackPng(): Promise<string> {
     // Ignore if logo fails to load
   }
 
-  // 2. Main Heading: JAMIA HUDAIBIYYA (bold & big, ALL CAPS)
-  const mainTitle = "JAMIA HUDAIBIYYA";
+  // 2. Main Heading: JAMIA HUDAIBIYA (bold & big, ALL CAPS, single Y)
+  const mainTitle = "JAMIA HUDAIBIYA";
   ctx.fillStyle = "#043b20";
   ctx.font = `900 ${20 * S}px Inter, Arial, sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(mainTitle, cx, 160 * S);
+  ctx.fillText(mainTitle, cx, 178 * S);
   const mainTitleWidth = ctx.measureText(mainTitle).width;
 
   // 3. Subheading: ISLAMIC CHARITABLE TRUST (tightly underneath, matched exact width)
@@ -307,7 +307,7 @@ export async function renderCardBackPng(): Promise<string> {
   ctx.textAlign = "left";
   for (let i = 0; i < subTitle.length; i++) {
     const ch = subTitle[i];
-    ctx.fillText(ch, curX, 176 * S);
+    ctx.fillText(ch, curX, 194 * S);
     curX += ctx.measureText(ch).width + extraSpacePerChar;
   }
 

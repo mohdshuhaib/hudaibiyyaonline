@@ -206,7 +206,7 @@ export function PvcIdCardFront({ member, siteUrl }: PvcIdCardProps) {
           >
             <span style={{ fontWeight: 700, color: "#064e2b" }}>NAME</span>
             <span style={{ fontWeight: 700, color: "#064e2b" }}>:</span>
-            <span style={{ fontWeight: 600, textTransform: "uppercase", color: "#0f172a" }}>
+            <span style={{ fontWeight: 800, textTransform: "uppercase", color: "#0f172a" }}>
               {member.full_name}
             </span>
 
@@ -289,7 +289,7 @@ export function PvcIdCardBack() {
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "space-between",
-        padding: "62px 28px 10px 28px",
+        padding: "72px 28px 10px 28px",
         boxSizing: "border-box",
         fontFamily: "Inter, Arial, sans-serif",
       }}
@@ -312,8 +312,8 @@ export function PvcIdCardBack() {
           src="/logo.png"
           alt="Hudaibiyya Islamic Charitable Trust Logo"
           style={{
-            width: "82px",
-            height: "82px",
+            width: "94px",
+            height: "94px",
             objectFit: "contain",
           }}
         />
@@ -335,13 +335,13 @@ export function PvcIdCardBack() {
               textTransform: "uppercase",
             }}
           >
-            JAMIA HUDAIBIYYA
+            JAMIA HUDAIBIYA
           </div>
           <div
             style={{
               fontSize: "10.2px",
               fontWeight: 800,
-              letterSpacing: "2.15px",
+              letterSpacing: "1.65px",
               textTransform: "uppercase",
               marginTop: "1px",
               paddingLeft: "2px",
