@@ -638,6 +638,7 @@ export default function AdminDashboard({
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-600">
+                  <th className="py-3.5 px-4">Sl No</th>
                   <th className="py-3.5 px-4">Photo</th>
                   <th className="py-3.5 px-4">Member ID</th>
                   <th className="py-3.5 px-4">Name &amp; Father</th>
@@ -652,15 +653,18 @@ export default function AdminDashboard({
                 {filteredMembers.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={8}
+                      colSpan={9}
                       className="py-10 text-center text-slate-500"
                     >
                       No members found matching your filters.
                     </td>
                   </tr>
                 ) : (
-                  filteredMembers.map((m) => (
+                  filteredMembers.map((m, idx) => (
                     <tr key={m.id} className="hover:bg-slate-50/70 transition">
+                      <td className="py-3 px-4 font-semibold text-slate-600">
+                        {idx + 1}
+                      </td>
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-2">
                           <div className="h-11 w-11 rounded-full bg-slate-200 overflow-hidden border border-slate-300 flex items-center justify-center shrink-0">
