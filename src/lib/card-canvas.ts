@@ -275,8 +275,8 @@ export async function renderCardBackPng(): Promise<string> {
   // 1. Trust Logo (/logo.png) on Top
   try {
     const logo = await loadImage("/logo.png");
-    const logoBox = 86 * S;
-    const cy = 107 * S;
+    const logoBox = 82 * S;
+    const cy = 103 * S;
     const scale = Math.min(logoBox / logo.width, logoBox / logo.height);
     const drawW = logo.width * scale;
     const drawH = logo.height * scale;
@@ -291,7 +291,7 @@ export async function renderCardBackPng(): Promise<string> {
   ctx.font = `900 ${20 * S}px Inter, Arial, sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(mainTitle, cx, 166 * S);
+  ctx.fillText(mainTitle, cx, 160 * S);
   const mainTitleWidth = ctx.measureText(mainTitle).width;
 
   // 3. Subheading: ISLAMIC CHARITABLE TRUST (tightly underneath, matched exact width)
@@ -307,27 +307,17 @@ export async function renderCardBackPng(): Promise<string> {
   ctx.textAlign = "left";
   for (let i = 0; i < subTitle.length; i++) {
     const ch = subTitle[i];
-    ctx.fillText(ch, curX, 182 * S);
+    ctx.fillText(ch, curX, 176 * S);
     curX += ctx.measureText(ch).width + extraSpacePerChar;
   }
 
-  // 4. Notice message right under the heading
-  ctx.fillStyle = "#064e2b";
-  ctx.font = `700 ${9 * S}px Inter, Arial, sans-serif`;
-  ctx.textAlign = "center";
-  ctx.fillText(
-    "This identity card is required for all matters related to Hudaibiyya.",
-    cx,
-    200 * S
-  );
-
-  // 5. Bottom Row: Left Sign (Gen. Secretary), Center Seal, Right Sign (Chairman)
+  // 4. Left Sign (Gen. Secretary) & Right Sign (Chairman) - positioned higher for clear visibility
   try {
     const sign1 = await loadImage("/sign1.png");
     const signW = 76 * S;
     const signH = 32 * S;
     const signX = 46 * S;
-    const signY = H - 62 * S;
+    const signY = H - 96 * S;
     const scale = Math.min(signW / sign1.width, signH / sign1.height);
     const drawW = sign1.width * scale;
     const drawH = sign1.height * scale;
@@ -339,19 +329,20 @@ export async function renderCardBackPng(): Promise<string> {
       drawH
     );
 
-    ctx.fillStyle = "#334155";
-    ctx.font = `600 ${7.5 * S}px Inter, Arial, sans-serif`;
+    ctx.fillStyle = "#1e293b";
+    ctx.font = `700 ${7.5 * S}px Inter, Arial, sans-serif`;
     ctx.textAlign = "center";
-    ctx.fillText("Gen. Secretary", signX + signW / 2, H - 22 * S);
+    ctx.fillText("Gen. Secretary", signX + signW / 2, H - 56 * S);
   } catch {
     // Ignore if sign fails
   }
 
+  // 5. Center Seal (/seal.png) above the bottom notice message
   try {
     const seal = await loadImage("/seal.png");
-    const sealSize = 52 * S;
+    const sealSize = 50 * S;
     const sealX = cx - sealSize / 2;
-    const sealY = H - 68 * S;
+    const sealY = H - 78 * S;
     const scale = Math.min(sealSize / seal.width, sealSize / seal.height);
     const drawW = seal.width * scale;
     const drawH = seal.height * scale;
@@ -371,7 +362,7 @@ export async function renderCardBackPng(): Promise<string> {
     const signW = 76 * S;
     const signH = 32 * S;
     const signX = W - 46 * S - signW;
-    const signY = H - 62 * S;
+    const signY = H - 96 * S;
     const scale = Math.min(signW / sign2.width, signH / sign2.height);
     const drawW = sign2.width * scale;
     const drawH = sign2.height * scale;
@@ -383,13 +374,23 @@ export async function renderCardBackPng(): Promise<string> {
       drawH
     );
 
-    ctx.fillStyle = "#334155";
-    ctx.font = `600 ${7.5 * S}px Inter, Arial, sans-serif`;
+    ctx.fillStyle = "#1e293b";
+    ctx.font = `700 ${7.5 * S}px Inter, Arial, sans-serif`;
     ctx.textAlign = "center";
-    ctx.fillText("Chairman", signX + signW / 2, H - 22 * S);
+    ctx.fillText("Chairman", signX + signW / 2, H - 56 * S);
   } catch {
     // Ignore if sign2 fails
   }
+
+  // 6. Bottom-most Notice Message
+  ctx.fillStyle = "#043b20";
+  ctx.font = `700 ${8.2 * S}px Inter, Arial, sans-serif`;
+  ctx.textAlign = "center";
+  ctx.fillText(
+    "This identity card is required for all matters related to Hudaibiyya.",
+    cx,
+    H - 15 * S
+  );
 
   return canvas.toDataURL("image/png", 1.0);
 }

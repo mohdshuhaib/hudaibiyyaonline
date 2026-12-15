@@ -289,14 +289,14 @@ export function PvcIdCardBack() {
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "space-between",
-        padding: "64px 28px 14px 28px",
+        padding: "62px 28px 10px 28px",
         boxSizing: "border-box",
         fontFamily: "Inter, Arial, sans-serif",
       }}
     >
       <CardBackgroundImage src="/card-bg2.png" />
 
-      {/* Top Block: Logo First, then 2-line Matched-Width Heading & Notice */}
+      {/* Top Block: Logo First, then 2-line Matched-Width Heading */}
       <div
         style={{
           position: "relative",
@@ -312,8 +312,8 @@ export function PvcIdCardBack() {
           src="/logo.png"
           alt="Hudaibiyya Islamic Charitable Trust Logo"
           style={{
-            width: "86px",
-            height: "86px",
+            width: "82px",
+            height: "82px",
             objectFit: "contain",
           }}
         />
@@ -350,103 +350,114 @@ export function PvcIdCardBack() {
             ISLAMIC CHARITABLE TRUST
           </div>
         </div>
-
-        <div
-          style={{
-            textAlign: "center",
-            fontSize: "9px",
-            fontWeight: 700,
-            color: "#064e2b",
-            letterSpacing: "0.15px",
-            marginTop: "3px",
-          }}
-        >
-          This identity card is required for all matters related to Hudaibiyya.
-        </div>
       </div>
 
-      {/* Bottom Row: Left Sign (Gen. Secretary), Center Seal (seal.png), Right Sign (Chairman) */}
+      {/* Bottom Block: Signatures (lifted higher) + Center Seal above Bottom Notice */}
       <div
         style={{
           position: "relative",
           zIndex: 2,
           width: "100%",
           display: "flex",
-          alignItems: "flex-end",
-          justifyContent: "space-between",
-          padding: "0 18px",
-          boxSizing: "border-box",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: "4px",
         }}
       >
         <div
           style={{
+            width: "100%",
             display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            gap: "1px",
+            alignItems: "flex-end",
+            justifyContent: "space-between",
+            padding: "0 18px",
+            boxSizing: "border-box",
           }}
         >
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: "1px",
+              marginBottom: "22px",
+            }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/sign1.png"
+              alt="Gen. Secretary Signature"
+              style={{
+                width: "76px",
+                height: "32px",
+                objectFit: "contain",
+              }}
+            />
+            <span
+              style={{
+                fontSize: "7.5px",
+                fontWeight: 700,
+                color: "#1e293b",
+                letterSpacing: "0.25px",
+              }}
+            >
+              Gen. Secretary
+            </span>
+          </div>
+
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/sign1.png"
-            alt="Gen. Secretary Signature"
+            src="/seal.png"
+            alt="Hudaibiyya Official Seal"
             style={{
-              width: "76px",
-              height: "32px",
+              width: "50px",
+              height: "50px",
               objectFit: "contain",
             }}
           />
-          <span
+
+          <div
             style={{
-              fontSize: "7.5px",
-              fontWeight: 600,
-              color: "#334155",
-              letterSpacing: "0.25px",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: "1px",
+              marginBottom: "22px",
             }}
           >
-            Gen. Secretary
-          </span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/sign2.png"
+              alt="Chairman Signature"
+              style={{
+                width: "76px",
+                height: "32px",
+                objectFit: "contain",
+              }}
+            />
+            <span
+              style={{
+                fontSize: "7.5px",
+                fontWeight: 700,
+                color: "#1e293b",
+                letterSpacing: "0.25px",
+              }}
+            >
+              Chairman
+            </span>
+          </div>
         </div>
-
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/seal.png"
-          alt="Hudaibiyya Official Seal"
-          style={{
-            width: "52px",
-            height: "52px",
-            objectFit: "contain",
-          }}
-        />
 
         <div
           style={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            gap: "1px",
+            textAlign: "center",
+            fontSize: "8.2px",
+            fontWeight: 700,
+            color: "#043b20",
+            letterSpacing: "0.15px",
           }}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/sign2.png"
-            alt="Chairman Signature"
-            style={{
-              width: "76px",
-              height: "32px",
-              objectFit: "contain",
-            }}
-          />
-          <span
-            style={{
-              fontSize: "7.5px",
-              fontWeight: 600,
-              color: "#334155",
-              letterSpacing: "0.25px",
-            }}
-          >
-            Chairman
-          </span>
+          This identity card is required for all matters related to Hudaibiyya.
         </div>
       </div>
     </div>
