@@ -274,17 +274,17 @@ export async function renderCardBackPng(): Promise<string> {
 
   // Straight 2-line Heading: Jamia Hudaibiyya Islamic / Charitable Trust
   ctx.fillStyle = "#043b20";
-  ctx.font = `900 ${15.5 * S}px Inter, Arial, sans-serif`;
+  ctx.font = `900 ${15 * S}px Inter, Arial, sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("Jamia Hudaibiyya Islamic", cx, 74 * S);
-  ctx.fillText("Charitable Trust", cx, 93 * S);
+  ctx.fillText("Jamia Hudaibiyya Islamic", cx, 86 * S);
+  ctx.fillText("Charitable Trust", cx, 104 * S);
 
   // Trust Logo (/logo.png)
   try {
     const logo = await loadImage("/logo.png");
-    const logoBox = 106 * S;
-    const cy = 160 * S;
+    const logoBox = 98 * S;
+    const cy = 166 * S;
     const scale = Math.min(logoBox / logo.width, logoBox / logo.height);
     const drawW = logo.width * scale;
     const drawH = logo.height * scale;

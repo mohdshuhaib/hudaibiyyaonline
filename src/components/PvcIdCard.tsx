@@ -289,7 +289,7 @@ export function PvcIdCardBack() {
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "space-between",
-        padding: "70px 28px 12px 28px",
+        padding: "80px 28px 12px 28px",
         boxSizing: "border-box",
         fontFamily: "Inter, Arial, sans-serif",
       }}
@@ -304,15 +304,15 @@ export function PvcIdCardBack() {
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          gap: "8px",
+          gap: "5px",
         }}
       >
         <div
           style={{
             textAlign: "center",
-            fontSize: "15.5px",
+            fontSize: "15px",
             fontWeight: 900,
-            lineHeight: 1.22,
+            lineHeight: 1.2,
             color: "#043b20",
             letterSpacing: "0.3px",
           }}
@@ -326,8 +326,8 @@ export function PvcIdCardBack() {
           src="/logo.png"
           alt="Hudaibiyya Islamic Charitable Trust Logo"
           style={{
-            width: "106px",
-            height: "106px",
+            width: "98px",
+            height: "98px",
             objectFit: "contain",
           }}
         />
