@@ -74,9 +74,9 @@ export default function PrintEngine({
     return renderCardFrontPng(member, qrCanvas);
   };
 
-  // ATM / CR80 Landscape: 85.6mm x 54mm (Front + Back per member)
+  // ATM / CR80 Landscape: 85.6mm x 54mm (respects previewSide: both / front / back)
   const exportCr80Pdf = async () => {
-    if (selectedMembers.length === 0) return;
+    if (previewSide !== "back" && selectedMembers.length === 0) return;
     setExporting("cr80");
     try {
       const pdf = new jsPDF({
@@ -85,8 +85,19 @@ export default function PrintEngine({
         format: [85.6, 54],
       });
 
-      setProgress("Rendering card back template...");
-      const backImg = await renderCardBackPng();
+      if (previewSide === "back") {
+        setProgress("Rendering common back card...");
+        const backImg = await renderCardBackPng();
+        pdf.addImage(backImg, "PNG", 0, 0, 85.6, 54, undefined, "NONE");
+        pdf.save("hudaibiyya-atm-card-back.pdf");
+        return;
+      }
+
+      let backImg: string | null = null;
+      if (previewSide === "both") {
+        setProgress("Rendering card back template...");
+        backImg = await renderCardBackPng();
+      }
 
       for (let i = 0; i < selectedMembers.length; i++) {
         const m = selectedMembers[i];
@@ -96,11 +107,14 @@ export default function PrintEngine({
         if (i > 0) pdf.addPage([85.6, 54], "landscape");
         pdf.addImage(frontImg, "PNG", 0, 0, 85.6, 54, undefined, "NONE");
 
-        pdf.addPage([85.6, 54], "landscape");
-        pdf.addImage(backImg, "PNG", 0, 0, 85.6, 54, undefined, "NONE");
+        if (previewSide === "both" && backImg) {
+          pdf.addPage([85.6, 54], "landscape");
+          pdf.addImage(backImg, "PNG", 0, 0, 85.6, 54, undefined, "NONE");
+        }
       }
 
-      pdf.save(`hudaibiyya-atm-cards-${selectedMembers.length}.pdf`);
+      const suffix = previewSide === "front" ? "front" : "both";
+      pdf.save(`hudaibiyya-atm-cards-${suffix}-${selectedMembers.length}.pdf`);
     } catch (err) {
       alert(err instanceof Error ? err.message : "Failed to export CR80 PDF");
     } finally {
@@ -109,9 +123,9 @@ export default function PrintEngine({
     }
   };
 
-  // A4 Sheet Multi-Card PDF: 2 cols x 4 rows = 8 landscape cards (85.6mm x 54mm) per page
+  // A4 Sheet Multi-Card PDF: 2 cols x 4 rows = 8 landscape cards (respects previewSide)
   const exportA4Pdf = async () => {
-    if (selectedMembers.length === 0) return;
+    if (previewSide !== "back" && selectedMembers.length === 0) return;
     setExporting("a4");
     try {
       const pdf = new jsPDF({
@@ -126,6 +140,20 @@ export default function PrintEngine({
       const gapY = 10;
       const marginLeft = (210 - (cardW * 2 + gapX)) / 2;
       const marginTop = (297 - (cardH * 4 + gapY * 3)) / 2;
+
+      if (previewSide === "back") {
+        setProgress("Rendering back sheet...");
+        const backImg = await renderCardBackPng();
+        for (let j = 0; j < 8; j++) {
+          const col = j % 2;
+          const row = Math.floor(j / 2);
+          const x = marginLeft + col * (cardW + gapX);
+          const y = marginTop + row * (cardH + gapY);
+          pdf.addImage(backImg, "PNG", x, y, cardW, cardH, undefined, "NONE");
+        }
+        pdf.save("hudaibiyya-a4-sheet-back.pdf");
+        return;
+      }
 
       // Front pages
       for (let i = 0; i < selectedMembers.length; i++) {
@@ -146,19 +174,22 @@ export default function PrintEngine({
         pdf.addImage(frontImg, "PNG", x, y, cardW, cardH, undefined, "NONE");
       }
 
-      // Back sheet page (8 backs for duplex alignment)
-      setProgress("Rendering back sheet...");
-      const backImg = await renderCardBackPng();
-      pdf.addPage("a4", "portrait");
-      for (let j = 0; j < Math.min(selectedMembers.length, 8); j++) {
-        const col = j % 2;
-        const row = Math.floor(j / 2);
-        const x = marginLeft + col * (cardW + gapX);
-        const y = marginTop + row * (cardH + gapY);
-        pdf.addImage(backImg, "PNG", x, y, cardW, cardH, undefined, "NONE");
+      // Back sheet page (only when previewSide === "both")
+      if (previewSide === "both") {
+        setProgress("Rendering back sheet...");
+        const backImg = await renderCardBackPng();
+        pdf.addPage("a4", "portrait");
+        for (let j = 0; j < Math.min(selectedMembers.length, 8); j++) {
+          const col = j % 2;
+          const row = Math.floor(j / 2);
+          const x = marginLeft + col * (cardW + gapX);
+          const y = marginTop + row * (cardH + gapY);
+          pdf.addImage(backImg, "PNG", x, y, cardW, cardH, undefined, "NONE");
+        }
       }
 
-      pdf.save(`hudaibiyya-a4-sheet-${selectedMembers.length}.pdf`);
+      const suffix = previewSide === "front" ? "front" : "both";
+      pdf.save(`hudaibiyya-a4-sheet-${suffix}-${selectedMembers.length}.pdf`);
     } catch (err) {
       alert(err instanceof Error ? err.message : "Failed to export A4 PDF");
     } finally {
@@ -311,7 +342,10 @@ export default function PrintEngine({
 
             <button
               type="button"
-              disabled={selectedMembers.length === 0 || exporting !== null}
+              disabled={
+                (previewSide !== "back" && selectedMembers.length === 0) ||
+                exporting !== null
+              }
               onClick={exportCr80Pdf}
               className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-50 transition"
             >
@@ -320,12 +354,21 @@ export default function PrintEngine({
               ) : (
                 <Printer className="w-4 h-4" />
               )}
-              <span>Export ATM / CR80 PDF (85.6×54mm)</span>
+              <span>
+                {previewSide === "back"
+                  ? "Export Back Card PDF (1 Page)"
+                  : previewSide === "front"
+                  ? "Export Front Cards PDF (CR80)"
+                  : "Export ATM / CR80 PDF (85.6×54mm)"}
+              </span>
             </button>
 
             <button
               type="button"
-              disabled={selectedMembers.length === 0 || exporting !== null}
+              disabled={
+                (previewSide !== "back" && selectedMembers.length === 0) ||
+                exporting !== null
+              }
               onClick={exportA4Pdf}
               className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-blue-300 bg-white px-4 py-3 text-sm font-semibold text-blue-800 hover:bg-blue-50 disabled:opacity-50 transition"
             >
@@ -334,7 +377,13 @@ export default function PrintEngine({
               ) : (
                 <FileText className="w-4 h-4" />
               )}
-              <span>Export A4 Sheet PDF (8 Cards/Page)</span>
+              <span>
+                {previewSide === "back"
+                  ? "Export A4 Back Sheet (8/Page)"
+                  : previewSide === "front"
+                  ? "Export A4 Fronts Only (8/Page)"
+                  : "Export A4 Sheet PDF (8 Cards/Page)"}
+              </span>
             </button>
 
             <button
