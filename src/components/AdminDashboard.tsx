@@ -789,7 +789,7 @@ export default function AdminDashboard({
                                 ""
                               );
                               const editUrl = `${window.location.origin}/edit`;
-                              const msg = `Assalamu Alaikum ${m.full_name}, please review and update your Hudaibiya Islamic Charitable Trust membership details here: ${editUrl}\n\nഅസ്സലാമു അലൈക്കും, നിങ്ങളുടെ ഹുദൈബിയ്യ അംഗത്വ വിവരങ്ങൾ പരിശോധിക്കാനും തിരുത്താനും ഈ ലിങ്ക് ഉപയോഗിക്കുക: ${editUrl}`;
+                              const msg = `Assalamu Alaikum ${m.full_name}, please review and update your Jamia Hudaibiya Islamic Charitable Trust membership details here: ${editUrl}\n\nഅസ്സലാമു അലൈക്കും, നിങ്ങളുടെ ഹുദൈബിയ്യ അംഗത്വ വിവരങ്ങൾ പരിശോധിക്കാനും തിരുത്താനും ഈ ലിങ്ക് ഉപയോഗിക്കുക: ${editUrl}`;
                               window.open(
                                 `https://wa.me/${waDigits}?text=${encodeURIComponent(
                                   msg

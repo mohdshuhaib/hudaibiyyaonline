@@ -207,12 +207,12 @@ export async function exportMembersToPdf(members: Member[]) {
 
       ctx.fillStyle = "#ffffff";
       ctx.font = `700 30px ${fontStack}`;
-      ctx.fillText("Hudaibiya Islamic Charitable Trust", marginX + 24, y + 42);
+      ctx.fillText(" Jamia Hudaibiya Islamic Charitable Trust", marginX + 24, y + 42);
 
       ctx.fillStyle = "#bfdbfe";
       ctx.font = `600 21px ${fontStack}`;
       ctx.fillText(
-        "ഹുദൈബിയ്യ ഇസ്ലാമിക് ചാരിറ്റബിൾ ട്രസ്റ്റ് • Official Members Directory",
+        "ജാമിഅഃ ഹുദൈബിയ്യ ഇസ്ലാമിക് ചാരിറ്റബിൾ ട്രസ്റ്റ് • Official Members Directory",
         marginX + 24,
         y + 78
       );
@@ -405,7 +405,7 @@ export async function exportMembersToPdf(members: Member[]) {
     ctx.font = `600 17px ${fontStack}`;
     ctx.textAlign = "center";
     ctx.fillText(
-      `Hudaibiya Islamic Charitable Trust  •  Page ${idx + 1} of ${totalPages}`,
+      `Jamia Hudaibiya Islamic Charitable Trust  •  Page ${idx + 1} of ${totalPages}`,
       canvasW / 2,
       canvasH - 32
     );
@@ -508,7 +508,7 @@ export async function exportConfidentialPdf(members: Member[]) {
 
       ctx.fillStyle = "#ffffff";
       ctx.font = `700 30px ${fontStack}`;
-      ctx.fillText("Hudaibiya Islamic Charitable Trust", marginX + 24, y + 42);
+      ctx.fillText("Jamia Hudaibiya Islamic Charitable Trust", marginX + 24, y + 42);
 
       ctx.fillStyle = "#bfdbfe";
       ctx.font = `600 21px ${fontStack}`;
@@ -695,7 +695,7 @@ export async function exportConfidentialPdf(members: Member[]) {
     ctx.font = `600 17px ${fontStack}`;
     ctx.textAlign = "center";
     ctx.fillText(
-      `Hudaibiya Islamic Charitable Trust (Confidential)  •  Page ${idx + 1} of ${totalPages}`,
+      `Jamia Hudaibiya Islamic Charitable Trust (Confidential)  •  Page ${idx + 1} of ${totalPages}`,
       canvasW / 2,
       canvasH - 32
     );

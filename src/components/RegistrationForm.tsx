@@ -440,14 +440,14 @@ export default function RegistrationForm() {
         <div className="rounded-xl bg-blue-50/80 border border-blue-200 p-5 text-left space-y-3">
           <p className="text-sm sm:text-base text-slate-800 leading-relaxed">
             പ്രിയ <span className="font-bold text-blue-950">{submittedName}</span>,
-            ഹുദൈബിയ്യ ഇസ്ലാമിക് ചാരിറ്റബിൾ ട്രസ്റ്റിലേക്കുള്ള നിങ്ങളുടെ അംഗത്വ അപേക്ഷ ലഭിച്ചിരിക്കുന്നു.
+            ജാമിഅഃ ഹുദൈബിയ്യ ഇസ്ലാമിക് ചാരിറ്റബിൾ ട്രസ്റ്റിലേക്കുള്ള നിങ്ങളുടെ അംഗത്വ അപേക്ഷ ലഭിച്ചിരിക്കുന്നു.
             കമ്മിറ്റിയുടെ പരിശോധനയ്ക്കും അംഗീകാരത്തിനും ശേഷം ജനറൽ ബോഡി സംഗമത്തിൽ വെച്ച്
             നിങ്ങളുടെ ഔദ്യോഗിക PVC ഐഡി കാർഡ് വിതരണം ചെയ്യുന്നതാണ്.
           </p>
           <hr className="border-blue-200/70" />
           <p className="text-sm text-slate-700 leading-relaxed">
             Dear <span className="font-semibold text-slate-900">{submittedName}</span>,
-            your membership registration for <strong>Hudaibiya Islamic Charitable Trust</strong>{" "}
+            your membership registration for <strong>Jamia Hudaibiya Islamic Charitable Trust</strong>{" "}
             has been received. Your physical PVC ID card will be issued after committee
             approval at the upcoming General Body gathering.
           </p>

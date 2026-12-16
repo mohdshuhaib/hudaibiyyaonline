@@ -16,9 +16,9 @@ const notoSansMalayalam = Noto_Sans_Malayalam({
 });
 
 export const metadata: Metadata = {
-  title: "Hudaibiya Islamic Charitable Trust | ഹുദൈബിയ്യ ഇസ്ലാമിക് ചാരിറ്റബിൾ ട്രസ്റ്റ്",
+  title: "Jamia Hudaibiya Islamic Charitable Trust | ജാമിഅഃ ഹുദൈബിയ്യ ഇസ്ലാമിക് ചാരിറ്റബിൾ ട്രസ്റ്റ്",
   description:
-    "Official Membership Registration & Verification Portal for Hudaibiya Islamic Charitable Trust (ഹുദൈബിയ്യ ഇസ്ലാമിക് ചാരിറ്റബിൾ ട്രസ്റ്റ്).",
+    "Official Membership Registration & Verification Portal for Jamia Hudaibiya Islamic Charitable Trust (ജാമിഅഃ ഹുദൈബിയ്യ ഇസ്ലാമിക് ചാരിറ്റബിൾ ട്രസ്റ്റ്).",
 };
 
 export default function RootLayout({
