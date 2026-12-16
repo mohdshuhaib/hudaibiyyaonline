@@ -12,7 +12,7 @@ export default function MemberEditPage() {
               ഹുദൈബിയ്യ ഇസ്ലാമിക് ചാരിറ്റബിൾ ട്രസ്റ്റ്
             </p>
             <h1 className="text-lg sm:text-2xl font-bold tracking-tight">
-              Hudaibiyya Islamic Charitable Trust
+              Hudaibiya Islamic Charitable Trust
             </h1>
             <p className="text-[11px] sm:text-xs text-blue-100/90 mt-0.5">
               അംഗത്വ വിവരങ്ങൾ തിരുത്തൽ • Member Details Self-Update
@@ -27,7 +27,7 @@ export default function MemberEditPage() {
 
       <footer className="border-t border-slate-200 bg-white py-5 text-center text-xs text-slate-500">
         <p className="font-medium text-slate-700">
-          Hudaibiyya Islamic Charitable Trust • ഹുദൈബിയ്യ ഇസ്ലാമിക് ചാരിറ്റബിൾ ട്രസ്റ്റ്
+          Hudaibiya Islamic Charitable Trust • ഹുദൈബിയ്യ ഇസ്ലാമിക് ചാരിറ്റബിൾ ട്രസ്റ്റ്
         </p>
       </footer>
     </div>

@@ -310,7 +310,7 @@ export function PvcIdCardBack() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/logo.png"
-          alt="Hudaibiyya Islamic Charitable Trust Logo"
+          alt="Hudaibiya Islamic Charitable Trust Logo"
           style={{
             width: "94px",
             height: "94px",
@@ -408,7 +408,7 @@ export function PvcIdCardBack() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/seal.png"
-            alt="Hudaibiyya Official Seal"
+            alt="Hudaibiya Official Seal"
             style={{
               width: "50px",
               height: "50px",
@@ -457,7 +457,7 @@ export function PvcIdCardBack() {
             letterSpacing: "0.15px",
           }}
         >
-          This identity card is required for all matters related to Hudaibiyya.
+          This identity card is required for all matters related to Hudaibiya.
         </div>
       </div>
     </div>

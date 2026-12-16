@@ -89,7 +89,7 @@ export default function PrintEngine({
         setProgress("Rendering common back card...");
         const backImg = await renderCardBackPng();
         pdf.addImage(backImg, "PNG", 0, 0, 85.6, 54, undefined, "NONE");
-        pdf.save("hudaibiyya-atm-card-back.pdf");
+        pdf.save("hudaibiya-atm-card-back.pdf");
         return;
       }
 
@@ -114,7 +114,7 @@ export default function PrintEngine({
       }
 
       const suffix = previewSide === "front" ? "front" : "both";
-      pdf.save(`hudaibiyya-atm-cards-${suffix}-${selectedMembers.length}.pdf`);
+      pdf.save(`hudaibiya-atm-cards-${suffix}-${selectedMembers.length}.pdf`);
     } catch (err) {
       alert(err instanceof Error ? err.message : "Failed to export CR80 PDF");
     } finally {
@@ -151,7 +151,7 @@ export default function PrintEngine({
           const y = marginTop + row * (cardH + gapY);
           pdf.addImage(backImg, "PNG", x, y, cardW, cardH, undefined, "NONE");
         }
-        pdf.save("hudaibiyya-a4-sheet-back.pdf");
+        pdf.save("hudaibiya-a4-sheet-back.pdf");
         return;
       }
 
@@ -189,7 +189,7 @@ export default function PrintEngine({
       }
 
       const suffix = previewSide === "front" ? "front" : "both";
-      pdf.save(`hudaibiyya-a4-sheet-${suffix}-${selectedMembers.length}.pdf`);
+      pdf.save(`hudaibiya-a4-sheet-${suffix}-${selectedMembers.length}.pdf`);
     } catch (err) {
       alert(err instanceof Error ? err.message : "Failed to export A4 PDF");
     } finally {
