@@ -7,7 +7,7 @@ export function TrustLogo({ className = "w-14 h-14" }: { className?: string }) {
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
-      aria-label="Hudaibiyya Islamic Charitable Trust Logo"
+      aria-label="Hudaibiya Islamic Charitable Trust Logo"
     >
       <circle cx="60" cy="60" r="56" fill="#FFFFFF" stroke="#1E3A8A" strokeWidth="4" />
       <circle cx="60" cy="60" r="48" fill="#EFF6FF" stroke="#2563EB" strokeWidth="1.5" strokeDasharray="3 2" />
@@ -43,7 +43,7 @@ export function TrustLogo({ className = "w-14 h-14" }: { className?: string }) {
         fontWeight="700"
         letterSpacing="1.2"
       >
-        HUDAIBIYYA
+        HUDAIBIYA
       </text>
     </svg>
   );
@@ -61,7 +61,7 @@ export function TrustSeal({ className = "w-12 h-12" }: { className?: string }) {
       <circle cx="50" cy="50" r="45" stroke="#1D4ED8" strokeWidth="2.5" strokeDasharray="4 2" opacity="0.85" />
       <circle cx="50" cy="50" r="37" stroke="#1D4ED8" strokeWidth="1.2" opacity="0.85" />
       <text x="50" y="34" textAnchor="middle" fill="#1D4ED8" fontSize="7.5" fontWeight="700" letterSpacing="0.8">
-        HUDAIBIYYA
+        HUDAIBIYA
       </text>
       <text x="50" y="52" textAnchor="middle" fill="#1D4ED8" fontSize="8" fontWeight="800">
         ISLAMIC TRUST

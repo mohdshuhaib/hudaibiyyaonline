@@ -387,7 +387,7 @@ export async function renderCardBackPng(): Promise<string> {
   ctx.font = `700 ${8.2 * S}px Inter, Arial, sans-serif`;
   ctx.textAlign = "center";
   ctx.fillText(
-    "This identity card is required for all matters related to Hudaibiyya.",
+    "This identity card is required for all matters related to Hudaibiya.",
     cx,
     H - 15 * S
   );

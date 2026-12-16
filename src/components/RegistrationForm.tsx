@@ -447,7 +447,7 @@ export default function RegistrationForm() {
           <hr className="border-blue-200/70" />
           <p className="text-sm text-slate-700 leading-relaxed">
             Dear <span className="font-semibold text-slate-900">{submittedName}</span>,
-            your membership registration for <strong>Hudaibiyya Islamic Charitable Trust</strong>{" "}
+            your membership registration for <strong>Hudaibiya Islamic Charitable Trust</strong>{" "}
             has been received. Your physical PVC ID card will be issued after committee
             approval at the upcoming General Body gathering.
           </p>

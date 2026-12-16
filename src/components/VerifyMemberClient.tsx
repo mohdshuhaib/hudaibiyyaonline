@@ -151,7 +151,7 @@ export default function VerifyMemberClient({
               ഹുദൈബിയ്യ ഇസ്ലാമിക് ചാരിറ്റബിൾ ട്രസ്റ്റ്
             </p>
             <h1 className="text-base sm:text-lg font-bold leading-tight">
-              Hudaibiyya Islamic Charitable Trust
+              Hudaibiya Islamic Charitable Trust
             </h1>
             <p className="text-[11px] text-blue-100/90">
               Official Member Profile &amp; Verification
@@ -191,7 +191,7 @@ export default function VerifyMemberClient({
                 <span className="font-mono font-bold text-slate-900">
                   {memberId}
                 </span>
-                . Please verify the QR code or contact the Hudaibiyya Islamic
+                . Please verify the QR code or contact the Hudaibiya Islamic
                 Charitable Trust office.
               </p>
             </div>
@@ -577,7 +577,7 @@ export default function VerifyMemberClient({
 
           <div className="bg-slate-50 border-t border-slate-200 px-6 py-3.5 text-center">
             <p className="text-[11px] font-medium text-slate-500">
-              Hudaibiyya Islamic Charitable Trust • ഹുദൈബിയ്യ ഇസ്ലാമിക് ചാരിറ്റബിൾ ട്രസ്റ്റ്
+              Hudaibiya Islamic Charitable Trust • ഹുദൈബിയ്യ ഇസ്ലാമിക് ചാരിറ്റബിൾ ട്രസ്റ്റ്
             </p>
           </div>
         </div>
