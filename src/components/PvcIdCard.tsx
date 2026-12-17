@@ -106,8 +106,8 @@ export function PvcIdCardFront({ member, siteUrl }: PvcIdCardProps) {
           zIndex: 2,
           display: "flex",
           alignItems: "flex-start",
-          gap: "18px",
-          padding: "50px 24px 12px 28px",
+          gap: "14px",
+          padding: "46px 18px 12px 22px",
           height: "calc(100% - 36px)",
           boxSizing: "border-box",
         }}
@@ -119,15 +119,15 @@ export function PvcIdCardFront({ member, siteUrl }: PvcIdCardProps) {
             flexDirection: "column",
             alignItems: "center",
             gap: "8px",
-            width: "104px",
+            width: "120px",
             flexShrink: 0,
             marginTop: "6px",
           }}
         >
           <div
             style={{
-              width: "96px",
-              height: "110px",
+              width: "116px",
+              height: "138px",
               borderRadius: "12px",
               backgroundColor: "#ffffff",
               border: "2.5px solid #d49b27",
@@ -153,7 +153,7 @@ export function PvcIdCardFront({ member, siteUrl }: PvcIdCardProps) {
             ) : (
               <span
                 style={{
-                  fontSize: "10px",
+                  fontSize: "11px",
                   fontWeight: 700,
                   color: "#064e2b",
                 }}
@@ -170,9 +170,9 @@ export function PvcIdCardFront({ member, siteUrl }: PvcIdCardProps) {
               color: "#ffffff",
               border: "1.5px solid #d49b27",
               borderRadius: "6px",
-              padding: "4px 6px",
+              padding: "5px 6px",
               textAlign: "center",
-              fontSize: "11px",
+              fontSize: "12.5px",
               fontWeight: 800,
               letterSpacing: "0.4px",
               boxSizing: "border-box",
@@ -190,23 +190,23 @@ export function PvcIdCardFront({ member, siteUrl }: PvcIdCardProps) {
             flexDirection: "column",
             justifyContent: "space-between",
             height: "100%",
-            paddingTop: "8px",
+            paddingTop: "4px",
             boxSizing: "border-box",
           }}
         >
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "82px 8px 1fr",
-              rowGap: "7px",
-              fontSize: "10px",
-              lineHeight: 1.32,
+              gridTemplateColumns: "96px 8px 1fr",
+              rowGap: "6px",
+              fontSize: "12px",
+              lineHeight: 1.3,
               color: "#0f172a",
             }}
           >
             <span style={{ fontWeight: 700, color: "#064e2b" }}>NAME</span>
             <span style={{ fontWeight: 700, color: "#064e2b" }}>:</span>
-            <span style={{ fontWeight: 800, textTransform: "uppercase", color: "#0f172a" }}>
+            <span style={{ fontWeight: 800, fontSize: "12.5px", textTransform: "uppercase", color: "#0f172a" }}>
               {member.full_name}
             </span>
 
@@ -227,8 +227,8 @@ export function PvcIdCardFront({ member, siteUrl }: PvcIdCardProps) {
             <span
               style={{
                 fontWeight: 600,
-                fontSize: "9.4px",
-                lineHeight: 1.34,
+                fontSize: "11px",
+                lineHeight: 1.3,
                 wordBreak: "break-word",
                 color: "#0f172a",
               }}
@@ -243,13 +243,13 @@ export function PvcIdCardFront({ member, siteUrl }: PvcIdCardProps) {
               display: "flex",
               justifyContent: "flex-end",
               alignItems: "flex-end",
-              paddingBottom: "2px",
+              paddingBottom: "0px",
             }}
           >
             <div
               style={{
                 backgroundColor: "#ffffff",
-                padding: "3.5px",
+                padding: "4px",
                 borderRadius: "6px",
                 border: "1px solid #cbd5e1",
                 boxShadow: "0 2px 6px rgba(0,0,0,0.12)",
@@ -261,7 +261,7 @@ export function PvcIdCardFront({ member, siteUrl }: PvcIdCardProps) {
                 level="M"
                 fgColor="#0f172a"
                 bgColor="#ffffff"
-                style={{ width: "52px", height: "52px", display: "block" }}
+                style={{ width: "66px", height: "66px", display: "block" }}
               />
             </div>
           </div>
@@ -289,7 +289,7 @@ export function PvcIdCardBack() {
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "space-between",
-        padding: "72px 28px 10px 28px",
+        padding: "56px 24px 8px 24px",
         boxSizing: "border-box",
         fontFamily: "Inter, Arial, sans-serif",
       }}
@@ -304,7 +304,7 @@ export function PvcIdCardBack() {
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          gap: "4px",
+          gap: "2px",
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -312,8 +312,8 @@ export function PvcIdCardBack() {
           src="/logo.png"
           alt="Hudaibiya Islamic Charitable Trust Logo"
           style={{
-            width: "94px",
-            height: "94px",
+            width: "92px",
+            height: "92px",
             objectFit: "contain",
           }}
         />
@@ -352,7 +352,7 @@ export function PvcIdCardBack() {
         </div>
       </div>
 
-      {/* Bottom Block: Signatures (lifted higher) + Center Seal above Bottom Notice */}
+      {/* Bottom Block: Enlarged Signatures (lifted higher) + Enlarged Center Seal above Bottom Notice */}
       <div
         style={{
           position: "relative",
@@ -361,7 +361,7 @@ export function PvcIdCardBack() {
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          gap: "4px",
+          gap: "2px",
         }}
       >
         <div
@@ -370,7 +370,7 @@ export function PvcIdCardBack() {
             display: "flex",
             alignItems: "flex-end",
             justifyContent: "space-between",
-            padding: "0 18px",
+            padding: "0 10px",
             boxSizing: "border-box",
           }}
         >
@@ -379,8 +379,8 @@ export function PvcIdCardBack() {
               display: "flex",
               flexDirection: "column",
               alignItems: "center",
-              gap: "1px",
-              marginBottom: "22px",
+              gap: "2px",
+              marginBottom: "18px",
             }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -388,17 +388,17 @@ export function PvcIdCardBack() {
               src="/sign1.png"
               alt="Gen. Secretary Signature"
               style={{
-                width: "76px",
-                height: "32px",
+                width: "106px",
+                height: "44px",
                 objectFit: "contain",
               }}
             />
             <span
               style={{
-                fontSize: "7.5px",
+                fontSize: "10.5px",
                 fontWeight: 700,
-                color: "#1e293b",
-                letterSpacing: "0.25px",
+                color: "#0f172a",
+                letterSpacing: "0.2px",
               }}
             >
               Gen. Secretary
@@ -410,8 +410,8 @@ export function PvcIdCardBack() {
             src="/seal.png"
             alt="Hudaibiya Official Seal"
             style={{
-              width: "50px",
-              height: "50px",
+              width: "70px",
+              height: "70px",
               objectFit: "contain",
             }}
           />
@@ -421,8 +421,8 @@ export function PvcIdCardBack() {
               display: "flex",
               flexDirection: "column",
               alignItems: "center",
-              gap: "1px",
-              marginBottom: "22px",
+              gap: "2px",
+              marginBottom: "18px",
             }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -430,17 +430,17 @@ export function PvcIdCardBack() {
               src="/sign2.png"
               alt="Chairman Signature"
               style={{
-                width: "76px",
-                height: "32px",
+                width: "106px",
+                height: "44px",
                 objectFit: "contain",
               }}
             />
             <span
               style={{
-                fontSize: "7.5px",
+                fontSize: "10.5px",
                 fontWeight: 700,
-                color: "#1e293b",
-                letterSpacing: "0.25px",
+                color: "#0f172a",
+                letterSpacing: "0.2px",
               }}
             >
               Chairman
@@ -451,10 +451,10 @@ export function PvcIdCardBack() {
         <div
           style={{
             textAlign: "center",
-            fontSize: "8.2px",
+            fontSize: "10px",
             fontWeight: 700,
             color: "#043b20",
-            letterSpacing: "0.15px",
+            letterSpacing: "0.1px",
           }}
         >
           This identity card is required for all matters related to Hudaibiya.
