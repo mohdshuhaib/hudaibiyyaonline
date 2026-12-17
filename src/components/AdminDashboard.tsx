@@ -4,6 +4,7 @@ import React, { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
+  ArrowLeftRight,
   Camera,
   Check,
   Clock,
@@ -394,6 +395,13 @@ export default function AdminDashboard({
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
+            <Link
+              href="/admin/swap-ids"
+              className="inline-flex items-center gap-2 rounded-xl border border-blue-700 bg-blue-900 px-3.5 py-2 text-sm font-semibold text-blue-100 hover:bg-blue-800 transition"
+            >
+              <ArrowLeftRight className="w-4 h-4" />
+              <span>Swap IDs</span>
+            </Link>
             <Link
               href="/admin/print"
               className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500 transition shadow-sm"
