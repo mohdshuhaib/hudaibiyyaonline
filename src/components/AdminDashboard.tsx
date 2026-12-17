@@ -4,7 +4,10 @@ import React, { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
+  ArrowDown,
   ArrowLeftRight,
+  ArrowUp,
+  ArrowUpDown,
   Camera,
   Check,
   Clock,
@@ -72,6 +75,20 @@ export default function AdminDashboard({
   const [duplicateFilter, setDuplicateFilter] = useState<"all" | "duplicates">(
     "all"
   );
+  const [sortConfig, setSortConfig] = useState<{
+    field: "membership_id" | "subscription_amount" | "full_name" | "status";
+    dir: "asc" | "desc";
+  } | null>(null);
+
+  const toggleSort = (
+    field: "membership_id" | "subscription_amount" | "full_name" | "status"
+  ) => {
+    setSortConfig((prev) => {
+      if (!prev || prev.field !== field) return { field, dir: "asc" };
+      if (prev.dir === "asc") return { field, dir: "desc" };
+      return null;
+    });
+  };
 
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
 
@@ -144,10 +161,10 @@ export default function AdminDashboard({
     return { total, pending, approved, missingPhotos, duplicates };
   }, [members, duplicateReasonsMap]);
 
-  // Filtered list
+  // Filtered & sorted list
   const filteredMembers = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return members.filter((m) => {
+    const list = members.filter((m) => {
       if (statusFilter !== "all" && m.status !== statusFilter) return false;
       if (residenceFilter !== "all" && m.residence_type !== residenceFilter)
         return false;
@@ -166,6 +183,51 @@ export default function AdminDashboard({
       }
       return true;
     });
+
+    if (!sortConfig) return list;
+
+    const parseIdNum = (id: string | null) => {
+      if (!id) return null;
+      const digits = id.replace(/\D/g, "");
+      return digits ? parseInt(digits, 10) : null;
+    };
+
+    const parseAmount = (amt: string | null | undefined) => {
+      if (!amt) return 0;
+      const num = parseFloat(String(amt).replace(/[^\d.]/g, ""));
+      return Number.isNaN(num) ? 0 : num;
+    };
+
+    return [...list].sort((a, b) => {
+      const mul = sortConfig.dir === "asc" ? 1 : -1;
+
+      if (sortConfig.field === "membership_id") {
+        const numA = parseIdNum(a.membership_id);
+        const numB = parseIdNum(b.membership_id);
+        if (numA === null && numB === null) return 0;
+        if (numA === null) return 1; // Keep unassigned IDs at bottom
+        if (numB === null) return -1;
+        return (numA - numB) * mul;
+      }
+
+      if (sortConfig.field === "subscription_amount") {
+        return (
+          (parseAmount(a.subscription_amount) -
+            parseAmount(b.subscription_amount)) *
+          mul
+        );
+      }
+
+      if (sortConfig.field === "full_name") {
+        return a.full_name.localeCompare(b.full_name) * mul;
+      }
+
+      if (sortConfig.field === "status") {
+        return a.status.localeCompare(b.status) * mul;
+      }
+
+      return 0;
+    });
   }, [
     members,
     search,
@@ -175,6 +237,7 @@ export default function AdminDashboard({
     photoFilter,
     duplicateFilter,
     duplicateReasonsMap,
+    sortConfig,
   ]);
 
   const handleSignOut = async () => {
@@ -646,14 +709,107 @@ export default function AdminDashboard({
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-600">
-                  <th className="py-3.5 px-4">Sl No</th>
+                  <th className="py-3.5 px-4">
+                    <button
+                      type="button"
+                      onClick={() => setSortConfig(null)}
+                      title={sortConfig ? "Reset to default order" : "Serial Number"}
+                      className="inline-flex items-center gap-1 hover:text-blue-700 transition"
+                    >
+                      <span>Sl No</span>
+                    </button>
+                  </th>
                   <th className="py-3.5 px-4">Photo</th>
-                  <th className="py-3.5 px-4">Member ID</th>
-                  <th className="py-3.5 px-4">Name &amp; Father</th>
+                  <th className="py-3.5 px-4">
+                    <button
+                      type="button"
+                      onClick={() => toggleSort("membership_id")}
+                      className={`inline-flex items-center gap-1.5 uppercase transition ${
+                        sortConfig?.field === "membership_id"
+                          ? "text-blue-700 font-bold"
+                          : "hover:text-blue-700"
+                      }`}
+                    >
+                      <span>Member ID</span>
+                      {sortConfig?.field === "membership_id" ? (
+                        sortConfig.dir === "asc" ? (
+                          <ArrowUp className="w-3.5 h-3.5" />
+                        ) : (
+                          <ArrowDown className="w-3.5 h-3.5" />
+                        )
+                      ) : (
+                        <ArrowUpDown className="w-3.5 h-3.5 text-slate-400" />
+                      )}
+                    </button>
+                  </th>
+                  <th className="py-3.5 px-4">
+                    <button
+                      type="button"
+                      onClick={() => toggleSort("full_name")}
+                      className={`inline-flex items-center gap-1.5 uppercase transition ${
+                        sortConfig?.field === "full_name"
+                          ? "text-blue-700 font-bold"
+                          : "hover:text-blue-700"
+                      }`}
+                    >
+                      <span>Name &amp; Father</span>
+                      {sortConfig?.field === "full_name" ? (
+                        sortConfig.dir === "asc" ? (
+                          <ArrowUp className="w-3.5 h-3.5" />
+                        ) : (
+                          <ArrowDown className="w-3.5 h-3.5" />
+                        )
+                      ) : (
+                        <ArrowUpDown className="w-3.5 h-3.5 text-slate-400" />
+                      )}
+                    </button>
+                  </th>
                   <th className="py-3.5 px-4">Contact</th>
                   <th className="py-3.5 px-4">Location</th>
-                  <th className="py-3.5 px-4">Subscription</th>
-                  <th className="py-3.5 px-4">Status</th>
+                  <th className="py-3.5 px-4">
+                    <button
+                      type="button"
+                      onClick={() => toggleSort("subscription_amount")}
+                      className={`inline-flex items-center gap-1.5 uppercase transition ${
+                        sortConfig?.field === "subscription_amount"
+                          ? "text-blue-700 font-bold"
+                          : "hover:text-blue-700"
+                      }`}
+                    >
+                      <span>Subscription</span>
+                      {sortConfig?.field === "subscription_amount" ? (
+                        sortConfig.dir === "asc" ? (
+                          <ArrowUp className="w-3.5 h-3.5" />
+                        ) : (
+                          <ArrowDown className="w-3.5 h-3.5" />
+                        )
+                      ) : (
+                        <ArrowUpDown className="w-3.5 h-3.5 text-slate-400" />
+                      )}
+                    </button>
+                  </th>
+                  <th className="py-3.5 px-4">
+                    <button
+                      type="button"
+                      onClick={() => toggleSort("status")}
+                      className={`inline-flex items-center gap-1.5 uppercase transition ${
+                        sortConfig?.field === "status"
+                          ? "text-blue-700 font-bold"
+                          : "hover:text-blue-700"
+                      }`}
+                    >
+                      <span>Status</span>
+                      {sortConfig?.field === "status" ? (
+                        sortConfig.dir === "asc" ? (
+                          <ArrowUp className="w-3.5 h-3.5" />
+                        ) : (
+                          <ArrowDown className="w-3.5 h-3.5" />
+                        )
+                      ) : (
+                        <ArrowUpDown className="w-3.5 h-3.5 text-slate-400" />
+                      )}
+                    </button>
+                  </th>
                   <th className="py-3.5 px-4 text-right">Actions</th>
                 </tr>
               </thead>
