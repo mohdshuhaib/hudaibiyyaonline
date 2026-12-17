@@ -2,7 +2,7 @@
 
 import React from "react";
 import { QRCodeCanvas } from "qrcode.react";
-import { formatPermanentAddress } from "@/lib/constants";
+import { formatCardAddress } from "@/lib/constants";
 import type { Member } from "@/types/member";
 
 interface PvcIdCardProps {
@@ -24,21 +24,42 @@ function formatDobSlash(dateStr: string): string {
 }
 
 function CardBackgroundImage({ src = "/card-bg.png" }: { src?: string }) {
+  const isBack = src === "/card-bg2.png";
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={src}
-      alt=""
-      style={{
-        position: "absolute",
-        inset: 0,
-        width: "100%",
-        height: "100%",
-        objectFit: "cover",
-        zIndex: 0,
-        pointerEvents: "none",
-      }}
-    />
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt=""
+        style={{
+          position: "absolute",
+          inset: 0,
+          width: "100%",
+          height: "100%",
+          objectFit: "cover",
+          zIndex: 0,
+          pointerEvents: "none",
+        }}
+      />
+      {isBack && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={src}
+          alt=""
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            mixBlendMode: "multiply",
+            opacity: 0.65,
+            zIndex: 0,
+            pointerEvents: "none",
+          }}
+        />
+      )}
+    </>
   );
 }
 
@@ -48,7 +69,7 @@ function CardBackgroundImage({ src = "/card-bg.png" }: { src?: string }) {
  */
 export function PvcIdCardFront({ member, siteUrl }: PvcIdCardProps) {
   const verifyUrl = `${siteUrl.replace(/\/$/, "")}/verify/${member.membership_id ?? ""}`;
-  const fullAddress = formatPermanentAddress(member).toUpperCase();
+  const fullAddress = formatCardAddress(member).toUpperCase();
 
   return (
     <div
@@ -106,28 +127,28 @@ export function PvcIdCardFront({ member, siteUrl }: PvcIdCardProps) {
           zIndex: 2,
           display: "flex",
           alignItems: "flex-start",
-          gap: "14px",
-          padding: "46px 18px 12px 22px",
+          gap: "12px",
+          padding: "42px 14px 10px 18px",
           height: "calc(100% - 36px)",
           boxSizing: "border-box",
         }}
       >
-        {/* Left Column: Photo + ID Badge */}
+        {/* Left Column: Large Photo + Large ID Badge */}
         <div
           style={{
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
             gap: "8px",
-            width: "120px",
+            width: "132px",
             flexShrink: 0,
-            marginTop: "6px",
+            marginTop: "2px",
           }}
         >
           <div
             style={{
-              width: "116px",
-              height: "138px",
+              width: "132px",
+              height: "160px",
               borderRadius: "12px",
               backgroundColor: "#ffffff",
               border: "2.5px solid #d49b27",
@@ -153,7 +174,7 @@ export function PvcIdCardFront({ member, siteUrl }: PvcIdCardProps) {
             ) : (
               <span
                 style={{
-                  fontSize: "11px",
+                  fontSize: "12px",
                   fontWeight: 700,
                   color: "#064e2b",
                 }}
@@ -170,9 +191,9 @@ export function PvcIdCardFront({ member, siteUrl }: PvcIdCardProps) {
               color: "#ffffff",
               border: "1.5px solid #d49b27",
               borderRadius: "6px",
-              padding: "5px 6px",
+              padding: "6px 6px",
               textAlign: "center",
-              fontSize: "12.5px",
+              fontSize: "14px",
               fontWeight: 800,
               letterSpacing: "0.4px",
               boxSizing: "border-box",
@@ -182,7 +203,7 @@ export function PvcIdCardFront({ member, siteUrl }: PvcIdCardProps) {
           </div>
         </div>
 
-        {/* Center/Right Column: Member Details + QR */}
+        {/* Center/Right Column: Large Member Details + Large QR */}
         <div
           style={{
             flex: 1,
@@ -190,45 +211,45 @@ export function PvcIdCardFront({ member, siteUrl }: PvcIdCardProps) {
             flexDirection: "column",
             justifyContent: "space-between",
             height: "100%",
-            paddingTop: "4px",
+            paddingTop: "2px",
             boxSizing: "border-box",
           }}
         >
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "96px 8px 1fr",
-              rowGap: "6px",
-              fontSize: "12px",
-              lineHeight: 1.3,
+              gridTemplateColumns: "102px 8px 1fr",
+              rowGap: "5px",
+              fontSize: "13px",
+              lineHeight: 1.28,
               color: "#0f172a",
             }}
           >
             <span style={{ fontWeight: 700, color: "#064e2b" }}>NAME</span>
             <span style={{ fontWeight: 700, color: "#064e2b" }}>:</span>
-            <span style={{ fontWeight: 800, fontSize: "12.5px", textTransform: "uppercase", color: "#0f172a" }}>
+            <span style={{ fontWeight: 800, fontSize: "14px", textTransform: "uppercase", color: "#0f172a" }}>
               {member.full_name}
             </span>
 
             <span style={{ fontWeight: 700, color: "#064e2b" }}>DOB</span>
             <span style={{ fontWeight: 700, color: "#064e2b" }}>:</span>
-            <span style={{ fontWeight: 600 }}>{formatDobSlash(member.dob)}</span>
+            <span style={{ fontWeight: 600, fontSize: "13.5px" }}>{formatDobSlash(member.dob)}</span>
 
             <span style={{ fontWeight: 700, color: "#064e2b" }}>CONTACT</span>
             <span style={{ fontWeight: 700, color: "#064e2b" }}>:</span>
-            <span style={{ fontWeight: 600 }}>{member.phone}</span>
+            <span style={{ fontWeight: 600, fontSize: "13.5px" }}>{member.phone}</span>
 
             <span style={{ fontWeight: 700, color: "#064e2b" }}>BLOOD GROUP</span>
             <span style={{ fontWeight: 700, color: "#064e2b" }}>:</span>
-            <span style={{ fontWeight: 600 }}>{member.blood_group || "—"}</span>
+            <span style={{ fontWeight: 600, fontSize: "13.5px" }}>{member.blood_group || "—"}</span>
 
             <span style={{ fontWeight: 700, color: "#064e2b" }}>ADDRESS</span>
             <span style={{ fontWeight: 700, color: "#064e2b" }}>:</span>
             <span
               style={{
                 fontWeight: 600,
-                fontSize: "11px",
-                lineHeight: 1.3,
+                fontSize: "12px",
+                lineHeight: 1.25,
                 wordBreak: "break-word",
                 color: "#0f172a",
               }}
@@ -261,7 +282,7 @@ export function PvcIdCardFront({ member, siteUrl }: PvcIdCardProps) {
                 level="M"
                 fgColor="#0f172a"
                 bgColor="#ffffff"
-                style={{ width: "66px", height: "66px", display: "block" }}
+                style={{ width: "76px", height: "76px", display: "block" }}
               />
             </div>
           </div>
@@ -289,14 +310,14 @@ export function PvcIdCardBack() {
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "space-between",
-        padding: "56px 24px 8px 24px",
+        padding: "42px 14px 18px 14px",
         boxSizing: "border-box",
         fontFamily: "Inter, Arial, sans-serif",
       }}
     >
       <CardBackgroundImage src="/card-bg2.png" />
 
-      {/* Top Block: Logo First, then 2-line Matched-Width Heading */}
+      {/* Top Block: Large Logo First, then 2-line Matched-Width Heading */}
       <div
         style={{
           position: "relative",
@@ -312,8 +333,8 @@ export function PvcIdCardBack() {
           src="/logo.png"
           alt="Hudaibiya Islamic Charitable Trust Logo"
           style={{
-            width: "92px",
-            height: "92px",
+            width: "102px",
+            height: "102px",
             objectFit: "contain",
           }}
         />
@@ -329,7 +350,7 @@ export function PvcIdCardBack() {
         >
           <div
             style={{
-              fontSize: "20px",
+              fontSize: "22px",
               fontWeight: 900,
               letterSpacing: "0.6px",
               textTransform: "uppercase",
@@ -339,9 +360,9 @@ export function PvcIdCardBack() {
           </div>
           <div
             style={{
-              fontSize: "10.2px",
+              fontSize: "11.2px",
               fontWeight: 800,
-              letterSpacing: "1.65px",
+              letterSpacing: "1.8px",
               textTransform: "uppercase",
               marginTop: "1px",
               paddingLeft: "2px",
@@ -352,7 +373,7 @@ export function PvcIdCardBack() {
         </div>
       </div>
 
-      {/* Bottom Block: Enlarged Signatures (lifted higher) + Enlarged Center Seal above Bottom Notice */}
+      {/* Bottom Block: Enlarged & Raised Signatures + Seal above Raised Bottom Notice */}
       <div
         style={{
           position: "relative",
@@ -361,7 +382,7 @@ export function PvcIdCardBack() {
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          gap: "2px",
+          gap: "4px",
         }}
       >
         <div
@@ -370,7 +391,7 @@ export function PvcIdCardBack() {
             display: "flex",
             alignItems: "flex-end",
             justifyContent: "space-between",
-            padding: "0 10px",
+            padding: "0 4px",
             boxSizing: "border-box",
           }}
         >
@@ -380,7 +401,7 @@ export function PvcIdCardBack() {
               flexDirection: "column",
               alignItems: "center",
               gap: "2px",
-              marginBottom: "18px",
+              marginBottom: "22px",
             }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -388,15 +409,15 @@ export function PvcIdCardBack() {
               src="/sign1.png"
               alt="Gen. Secretary Signature"
               style={{
-                width: "106px",
-                height: "44px",
+                width: "146px",
+                height: "60px",
                 objectFit: "contain",
               }}
             />
             <span
               style={{
-                fontSize: "10.5px",
-                fontWeight: 700,
+                fontSize: "14px",
+                fontWeight: 800,
                 color: "#0f172a",
                 letterSpacing: "0.2px",
               }}
@@ -410,8 +431,8 @@ export function PvcIdCardBack() {
             src="/seal.png"
             alt="Hudaibiya Official Seal"
             style={{
-              width: "70px",
-              height: "70px",
+              width: "82px",
+              height: "82px",
               objectFit: "contain",
             }}
           />
@@ -422,7 +443,7 @@ export function PvcIdCardBack() {
               flexDirection: "column",
               alignItems: "center",
               gap: "2px",
-              marginBottom: "18px",
+              marginBottom: "22px",
             }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -430,15 +451,15 @@ export function PvcIdCardBack() {
               src="/sign2.png"
               alt="Chairman Signature"
               style={{
-                width: "106px",
-                height: "44px",
+                width: "146px",
+                height: "60px",
                 objectFit: "contain",
               }}
             />
             <span
               style={{
-                fontSize: "10.5px",
-                fontWeight: 700,
+                fontSize: "14px",
+                fontWeight: 800,
                 color: "#0f172a",
                 letterSpacing: "0.2px",
               }}
@@ -451,7 +472,7 @@ export function PvcIdCardBack() {
         <div
           style={{
             textAlign: "center",
-            fontSize: "10px",
+            fontSize: "11.5px",
             fontWeight: 700,
             color: "#043b20",
             letterSpacing: "0.1px",

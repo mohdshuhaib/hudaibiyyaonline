@@ -1,4 +1,4 @@
-import { formatPermanentAddress } from "@/lib/constants";
+import { formatCardAddress } from "@/lib/constants";
 import type { Member } from "@/types/member";
 
 const W = 2022; // 85.6mm @ 600 DPI (Maximum Print Clarity)
@@ -65,7 +65,16 @@ async function drawCardBackground(
     const scale = Math.max(W / bg.width, H / bg.height);
     const drawW = bg.width * scale;
     const drawH = bg.height * scale;
-    ctx.drawImage(bg, (W - drawW) / 2, (H - drawH) / 2, drawW, drawH);
+    const dx = (W - drawW) / 2;
+    const dy = (H - drawH) / 2;
+    ctx.drawImage(bg, dx, dy, drawW, drawH);
+    if (src === "/card-bg2.png") {
+      ctx.save();
+      ctx.globalCompositeOperation = "multiply";
+      ctx.globalAlpha = 0.65;
+      ctx.drawImage(bg, dx, dy, drawW, drawH);
+      ctx.restore();
+    }
   } catch {
     // Fallback to light cream if background fails
   }
@@ -124,11 +133,11 @@ export async function renderCardFrontPng(
   ctx.fillStyle = "#d49b27";
   ctx.fillRect(rightEdge - titleWidth - 15 * S, 21 * S, 8 * S, 8 * S);
 
-  // Left Column: Photo (enlarged for clear identification)
-  const photoX = 24 * S;
-  const photoY = 92 * S;
-  const photoW = 116 * S;
-  const photoH = 138 * S;
+  // Left Column: Large Photo (matching print shop visibility)
+  const photoX = 20 * S;
+  const photoY = 82 * S;
+  const photoW = 132 * S;
+  const photoH = 160 * S;
 
   ctx.save();
   drawRoundedRect(ctx, photoX, photoY, photoW, photoH, 12 * S);
@@ -172,10 +181,10 @@ export async function renderCardFrontPng(
   ctx.stroke();
 
   // ID Pill Badge
-  const pillX = 22 * S;
-  const pillY = 238 * S;
-  const pillW = 120 * S;
-  const pillH = 28 * S;
+  const pillX = 20 * S;
+  const pillY = 250 * S;
+  const pillW = 132 * S;
+  const pillH = 34 * S;
   drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 6 * S);
   ctx.fillStyle = "#064e2b";
   ctx.fill();
@@ -184,7 +193,7 @@ export async function renderCardFrontPng(
   ctx.stroke();
 
   ctx.fillStyle = "#ffffff";
-  ctx.font = `800 ${12.5 * S}px Inter, Arial, sans-serif`;
+  ctx.font = `800 ${14 * S}px Inter, Arial, sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(
@@ -195,21 +204,21 @@ export async function renderCardFrontPng(
   ctx.textAlign = "left";
   ctx.textBaseline = "top";
 
-  // Right Column: Details (enlarged font sizes for clear print readability)
-  const labelX = 152 * S;
-  const colonX = 248 * S;
-  const valX = 258 * S;
-  const maxValW = W - valX - 18 * S;
-  let curY = 92 * S;
-  const rowGap = 23 * S;
+  // Right Column: Details (large, crisp print-readable font sizes matching MEMBERSHIP CARD)
+  const labelX = 164 * S;
+  const colonX = 266 * S;
+  const valX = 276 * S;
+  const maxValW = W - valX - 14 * S;
+  let curY = 84 * S;
+  const rowGap = 24 * S;
 
   const drawRow = (label: string, value: string, isBold = false) => {
     ctx.fillStyle = "#064e2b";
-    ctx.font = `700 ${12 * S}px Inter, Arial, sans-serif`;
+    ctx.font = `700 ${13 * S}px Inter, Arial, sans-serif`;
     ctx.fillText(label, labelX, curY);
     ctx.fillText(":", colonX, curY);
     ctx.fillStyle = "#0f172a";
-    ctx.font = `${isBold ? 800 : 600} ${isBold ? 12.5 * S : 12 * S}px Inter, Arial, sans-serif`;
+    ctx.font = `${isBold ? 800 : 600} ${isBold ? 14 * S : 13.5 * S}px Inter, Arial, sans-serif`;
     ctx.fillText(value, valX, curY, maxValW);
     curY += rowGap;
   };
@@ -221,24 +230,24 @@ export async function renderCardFrontPng(
 
   // Address (wrapped)
   ctx.fillStyle = "#064e2b";
-  ctx.font = `700 ${12 * S}px Inter, Arial, sans-serif`;
+  ctx.font = `700 ${13 * S}px Inter, Arial, sans-serif`;
   ctx.fillText("ADDRESS", labelX, curY);
   ctx.fillText(":", colonX, curY);
   ctx.fillStyle = "#0f172a";
-  ctx.font = `600 ${11 * S}px Inter, Arial, sans-serif`;
+  ctx.font = `600 ${12 * S}px Inter, Arial, sans-serif`;
   wrapText(
     ctx,
-    formatPermanentAddress(member).toUpperCase(),
+    formatCardAddress(member).toUpperCase(),
     valX,
     curY,
     maxValW,
     14.5 * S
   );
 
-  // Bottom-right QR Code (enlarged for easy scanning)
-  const qrBoxSize = 74 * S;
-  const qrBoxX = W - 18 * S - qrBoxSize;
-  const qrBoxY = H - 12 * S - qrBoxSize;
+  // Bottom-right QR Code (enlarged for effortless scanning)
+  const qrBoxSize = 84 * S;
+  const qrBoxX = W - 14 * S - qrBoxSize;
+  const qrBoxY = H - 10 * S - qrBoxSize;
 
   if (qrCanvas) {
     drawRoundedRect(ctx, qrBoxX, qrBoxY, qrBoxSize, qrBoxSize, 6 * S);
@@ -272,11 +281,11 @@ export async function renderCardBackPng(): Promise<string> {
 
   const cx = W / 2;
 
-  // 1. Trust Logo (/logo.png)
+  // 1. Trust Logo (/logo.png) - larger & centered
   try {
     const logo = await loadImage("/logo.png");
-    const logoBox = 92 * S;
-    const cy = 104 * S;
+    const logoBox = 102 * S;
+    const cy = 93 * S;
     const scale = Math.min(logoBox / logo.width, logoBox / logo.height);
     const drawW = logo.width * scale;
     const drawH = logo.height * scale;
@@ -288,15 +297,15 @@ export async function renderCardBackPng(): Promise<string> {
   // 2. Main Heading: JAMIA HUDAIBIYA (bold & big, ALL CAPS, single Y)
   const mainTitle = "JAMIA HUDAIBIYA";
   ctx.fillStyle = "#043b20";
-  ctx.font = `900 ${20 * S}px Inter, Arial, sans-serif`;
+  ctx.font = `900 ${22 * S}px Inter, Arial, sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(mainTitle, cx, 164 * S);
+  ctx.fillText(mainTitle, cx, 158 * S);
   const mainTitleWidth = ctx.measureText(mainTitle).width;
 
   // 3. Subheading: ISLAMIC CHARITABLE TRUST (tightly underneath, matched exact width)
   const subTitle = "ISLAMIC CHARITABLE TRUST";
-  ctx.font = `800 ${10.2 * S}px Inter, Arial, sans-serif`;
+  ctx.font = `800 ${11.2 * S}px Inter, Arial, sans-serif`;
   const subRawWidth = ctx.measureText(subTitle).width;
   const extraSpacePerChar =
     subTitle.length > 1
@@ -307,17 +316,17 @@ export async function renderCardBackPng(): Promise<string> {
   ctx.textAlign = "left";
   for (let i = 0; i < subTitle.length; i++) {
     const ch = subTitle[i];
-    ctx.fillText(ch, curX, 180 * S);
+    ctx.fillText(ch, curX, 175 * S);
     curX += ctx.measureText(ch).width + extraSpacePerChar;
   }
 
-  // 4. Left Sign (Gen. Secretary) & Right Sign (Chairman) - enlarged & clearly readable
+  // 4. Left Sign (Gen. Secretary) & Right Sign (Chairman) - enlarged & moved higher
   try {
     const sign1 = await loadImage("/sign1.png");
-    const signW = 106 * S;
-    const signH = 44 * S;
-    const signX = 32 * S;
-    const signY = H - 108 * S;
+    const signW = 146 * S;
+    const signH = 60 * S;
+    const signX = 18 * S;
+    const signY = H - 134 * S;
     const scale = Math.min(signW / sign1.width, signH / sign1.height);
     const drawW = sign1.width * scale;
     const drawH = sign1.height * scale;
@@ -330,19 +339,19 @@ export async function renderCardBackPng(): Promise<string> {
     );
 
     ctx.fillStyle = "#0f172a";
-    ctx.font = `700 ${10.5 * S}px Inter, Arial, sans-serif`;
+    ctx.font = `800 ${14 * S}px Inter, Arial, sans-serif`;
     ctx.textAlign = "center";
-    ctx.fillText("Gen. Secretary", signX + signW / 2, H - 54 * S);
+    ctx.fillText("Gen. Secretary", signX + signW / 2, H - 64 * S);
   } catch {
     // Ignore if sign fails
   }
 
-  // 5. Center Seal (/seal.png) - enlarged above the bottom notice message
+  // 5. Center Seal (/seal.png) - large above the raised bottom notice message
   try {
     const seal = await loadImage("/seal.png");
-    const sealSize = 70 * S;
+    const sealSize = 82 * S;
     const sealX = cx - sealSize / 2;
-    const sealY = H - 94 * S;
+    const sealY = H - 114 * S;
     const scale = Math.min(sealSize / seal.width, sealSize / seal.height);
     const drawW = seal.width * scale;
     const drawH = seal.height * scale;
@@ -359,10 +368,10 @@ export async function renderCardBackPng(): Promise<string> {
 
   try {
     const sign2 = await loadImage("/sign2.png");
-    const signW = 106 * S;
-    const signH = 44 * S;
-    const signX = W - 32 * S - signW;
-    const signY = H - 108 * S;
+    const signW = 146 * S;
+    const signH = 60 * S;
+    const signX = W - 18 * S - signW;
+    const signY = H - 134 * S;
     const scale = Math.min(signW / sign2.width, signH / sign2.height);
     const drawW = sign2.width * scale;
     const drawH = sign2.height * scale;
@@ -375,21 +384,21 @@ export async function renderCardBackPng(): Promise<string> {
     );
 
     ctx.fillStyle = "#0f172a";
-    ctx.font = `700 ${10.5 * S}px Inter, Arial, sans-serif`;
+    ctx.font = `800 ${14 * S}px Inter, Arial, sans-serif`;
     ctx.textAlign = "center";
-    ctx.fillText("Chairman", signX + signW / 2, H - 54 * S);
+    ctx.fillText("Chairman", signX + signW / 2, H - 64 * S);
   } catch {
     // Ignore if sign2 fails
   }
 
-  // 6. Bottom-most Notice Message (enlarged for readability)
+  // 6. Bottom Notice Message (moved slightly higher)
   ctx.fillStyle = "#043b20";
-  ctx.font = `700 ${10 * S}px Inter, Arial, sans-serif`;
+  ctx.font = `700 ${11.5 * S}px Inter, Arial, sans-serif`;
   ctx.textAlign = "center";
   ctx.fillText(
     "This identity card is required for all matters related to Hudaibiya.",
     cx,
-    H - 14 * S
+    H - 22 * S
   );
 
   return canvas.toDataURL("image/png", 1.0);

@@ -119,6 +119,22 @@ export function formatPermanentAddress(member: {
   return parts.join(", ");
 }
 
+export function formatCardAddress(member: {
+  house_name: string;
+  place_po?: string | null;
+  post_office?: string | null;
+  district: string;
+  pincode: string;
+}): string {
+  const parts = [
+    member.house_name ? `${member.house_name.trim()} (H)` : "",
+    member.post_office?.trim() || member.place_po?.trim() || "",
+    member.district?.trim() || "",
+    member.pincode?.trim() || "",
+  ].filter(Boolean);
+  return parts.join(", ");
+}
+
 export const MAASAVARI_AMOUNTS = ["100", "200", "300", "500", "1000"];
 
 export const HOUSE_STATUS_OPTIONS = [
