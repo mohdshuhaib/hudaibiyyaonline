@@ -37,6 +37,7 @@ export default function PrintEngine({
 
   const frontRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const backRef = useRef<HTMLDivElement | null>(null);
+  const lastClickedIdRef = useRef<string | null>(null);
 
   const filteredMembers = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -54,7 +55,23 @@ export default function PrintEngine({
     [approvedMembers, selectedIds]
   );
 
-  const toggleSelect = (id: string) => {
+  const toggleSelect = (id: string, shiftKey = false) => {
+    if (shiftKey && lastClickedIdRef.current) {
+      const lastIdx = filteredMembers.findIndex(
+        (m) => m.id === lastClickedIdRef.current
+      );
+      const currentIdx = filteredMembers.findIndex((m) => m.id === id);
+      if (lastIdx !== -1 && currentIdx !== -1) {
+        const start = Math.min(lastIdx, currentIdx);
+        const end = Math.max(lastIdx, currentIdx);
+        const rangeIds = filteredMembers.slice(start, end + 1).map((m) => m.id);
+        setSelectedIds((prev) => Array.from(new Set([...prev, ...rangeIds])));
+        lastClickedIdRef.current = id;
+        return;
+      }
+    }
+
+    lastClickedIdRef.current = id;
     setSelectedIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
@@ -88,7 +105,7 @@ export default function PrintEngine({
       if (previewSide === "back") {
         setProgress("Rendering common back card...");
         const backImg = await renderCardBackPng();
-        pdf.addImage(backImg, "PNG", 0, 0, 85.6, 54, undefined, "NONE");
+        pdf.addImage(backImg, "JPEG", 0, 0, 85.6, 54, "card-back-template", "FAST");
         pdf.save("hudaibiya-atm-card-back.pdf");
         return;
       }
@@ -102,14 +119,17 @@ export default function PrintEngine({
       for (let i = 0; i < selectedMembers.length; i++) {
         const m = selectedMembers[i];
         setProgress(`Rendering card ${i + 1} of ${selectedMembers.length}...`);
+        if (i % 8 === 0) {
+          await new Promise((r) => setTimeout(r, 0));
+        }
         const frontImg = await captureFrontPng(m);
 
         if (i > 0) pdf.addPage([85.6, 54], "landscape");
-        pdf.addImage(frontImg, "PNG", 0, 0, 85.6, 54, undefined, "NONE");
+        pdf.addImage(frontImg, "JPEG", 0, 0, 85.6, 54, `front-${m.id}`, "FAST");
 
         if (previewSide === "both" && backImg) {
           pdf.addPage([85.6, 54], "landscape");
-          pdf.addImage(backImg, "PNG", 0, 0, 85.6, 54, undefined, "NONE");
+          pdf.addImage(backImg, "JPEG", 0, 0, 85.6, 54, "card-back-template", "FAST");
         }
       }
 
@@ -149,7 +169,7 @@ export default function PrintEngine({
           const row = Math.floor(j / 2);
           const x = marginLeft + col * (cardW + gapX);
           const y = marginTop + row * (cardH + gapY);
-          pdf.addImage(backImg, "PNG", x, y, cardW, cardH, undefined, "NONE");
+          pdf.addImage(backImg, "JPEG", x, y, cardW, cardH, "card-back-template", "FAST");
         }
         pdf.save("hudaibiya-a4-sheet-back.pdf");
         return;
@@ -159,6 +179,9 @@ export default function PrintEngine({
       for (let i = 0; i < selectedMembers.length; i++) {
         const m = selectedMembers[i];
         setProgress(`Rendering fronts (${i + 1}/${selectedMembers.length})...`);
+        if (i % 8 === 0) {
+          await new Promise((r) => setTimeout(r, 0));
+        }
         const frontImg = await captureFrontPng(m);
 
         const indexOnPage = i % 8;
@@ -171,7 +194,7 @@ export default function PrintEngine({
         const x = marginLeft + col * (cardW + gapX);
         const y = marginTop + row * (cardH + gapY);
 
-        pdf.addImage(frontImg, "PNG", x, y, cardW, cardH, undefined, "NONE");
+        pdf.addImage(frontImg, "JPEG", x, y, cardW, cardH, `front-${m.id}`, "FAST");
       }
 
       // Back sheet page (only when previewSide === "both")
@@ -184,7 +207,7 @@ export default function PrintEngine({
           const row = Math.floor(j / 2);
           const x = marginLeft + col * (cardW + gapX);
           const y = marginTop + row * (cardH + gapY);
-          pdf.addImage(backImg, "PNG", x, y, cardW, cardH, undefined, "NONE");
+          pdf.addImage(backImg, "JPEG", x, y, cardW, cardH, "card-back-template", "FAST");
         }
       }
 
@@ -296,7 +319,11 @@ export default function PrintEngine({
             ))}
           </div>
 
-          <div className="max-h-[360px] overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-xl">
+          <p className="text-[11px] text-slate-500">
+            Tip: Click a card, then hold <kbd className="px-1 py-0.5 rounded bg-slate-100 border border-slate-300 font-mono text-[10px]">Shift</kbd> + Click another to select all in between.
+          </p>
+
+          <div className="max-h-[360px] overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-xl select-none">
             {filteredMembers.length === 0 ? (
               <p className="p-4 text-xs text-slate-500 text-center">
                 No approved members found.
@@ -308,7 +335,7 @@ export default function PrintEngine({
                   <button
                     key={m.id}
                     type="button"
-                    onClick={() => toggleSelect(m.id)}
+                    onClick={(e) => toggleSelect(m.id, e.shiftKey)}
                     className={`w-full flex items-center gap-3 p-3 text-left transition ${
                       isSelected ? "bg-blue-50/70" : "hover:bg-slate-50"
                     }`}

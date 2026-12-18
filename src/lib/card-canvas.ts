@@ -10,14 +10,31 @@ function enableHighQualitySmoothing(ctx: CanvasRenderingContext2D) {
   ctx.imageSmoothingQuality = "high";
 }
 
+const staticImageCache = new Map<string, Promise<HTMLImageElement>>();
+
 function loadImage(src: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
+  if (src.startsWith("/")) {
+    const cached = staticImageCache.get(src);
+    if (cached) return cached;
+  }
+
+  const promise = new Promise<HTMLImageElement>((resolve, reject) => {
     const img = new Image();
     img.crossOrigin = "anonymous";
     img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error(`Failed to load image: ${src}`));
+    img.onerror = () => {
+      if (src.startsWith("/")) {
+        staticImageCache.delete(src);
+      }
+      reject(new Error(`Failed to load image: ${src}`));
+    };
     img.src = src;
   });
+
+  if (src.startsWith("/")) {
+    staticImageCache.set(src, promise);
+  }
+  return promise;
 }
 
 function formatDobSlash(dateStr: string): string {
@@ -266,7 +283,8 @@ export async function renderCardFrontPng(
     );
   }
 
-  return canvas.toDataURL("image/png", 1.0);
+  // High-quality 600 DPI JPEG keeps batch PDFs (~250+ cards) well under JS string limits
+  return canvas.toDataURL("image/jpeg", 0.94);
 }
 
 export async function renderCardBackPng(): Promise<string> {
@@ -401,5 +419,6 @@ export async function renderCardBackPng(): Promise<string> {
     H - 22 * S
   );
 
-  return canvas.toDataURL("image/png", 1.0);
+  // High-quality 600 DPI JPEG keeps batch PDFs (~250+ cards) well under JS string limits
+  return canvas.toDataURL("image/jpeg", 0.94);
 }
