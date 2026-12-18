@@ -118,6 +118,7 @@ export default function VerifyMemberClient({
       const res = await fetch(`/api/verify/${encodeURIComponent(memberId)}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        cache: "no-store",
         body: JSON.stringify({ passcode: passcode.trim() }),
       });
       const json = await res.json();

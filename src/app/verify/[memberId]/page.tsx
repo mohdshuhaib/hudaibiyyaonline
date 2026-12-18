@@ -12,6 +12,11 @@ async function VerificationContent({
   await connection();
   const { memberId } = await params;
   const decodedId = decodeURIComponent(memberId).trim().toUpperCase();
+  const match = decodedId.match(/^HICT-?(\d+)$/i);
+  const canonicalId = match
+    ? `HICT-${String(parseInt(match[1], 10)).padStart(3, "0")}`
+    : decodedId;
+  const candidateIds = Array.from(new Set([decodedId, canonicalId]));
 
   let recordExists = false;
   let isActive = false;
@@ -21,7 +26,8 @@ async function VerificationContent({
     const { data } = await supabase
       .from("members")
       .select("status, validity_date")
-      .eq("membership_id", decodedId)
+      .in("membership_id", candidateIds)
+      .limit(1)
       .maybeSingle();
 
     if (data) {

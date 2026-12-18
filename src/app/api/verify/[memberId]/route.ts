@@ -9,6 +9,12 @@ export async function POST(
   try {
     const { memberId } = await context.params;
     const decodedId = decodeURIComponent(memberId).trim().toUpperCase();
+    const match = decodedId.match(/^HICT-?(\d+)$/i);
+    const canonicalId = match
+      ? `HICT-${String(parseInt(match[1], 10)).padStart(3, "0")}`
+      : decodedId;
+    const candidateIds = Array.from(new Set([decodedId, canonicalId]));
+
     const { passcode } = (await request.json()) as { passcode?: string };
 
     if (!passcode || !passcode.trim()) {
@@ -22,7 +28,8 @@ export async function POST(
     const { data, error } = await supabase
       .from("members")
       .select("*")
-      .eq("membership_id", decodedId)
+      .in("membership_id", candidateIds)
+      .limit(1)
       .maybeSingle();
 
     if (error) {
@@ -39,9 +46,11 @@ export async function POST(
     const member = data as Member;
     const phoneDigits = (member.phone ?? "").replace(/\D/g, "");
     const lastTwoDigits = phoneDigits.slice(-2);
-    const expectedPasscode = `${(member.membership_id ?? "").toUpperCase()}${lastTwoDigits}`;
+    const idDigits = (member.membership_id ?? "").replace(/\D/g, "");
+    const expectedPasscode = `${idDigits}${lastTwoDigits}`;
+    const enteredPasscode = passcode.trim().replace(/\s+/g, "");
 
-    if (passcode.trim().toUpperCase() !== expectedPasscode) {
+    if (!expectedPasscode || enteredPasscode !== expectedPasscode) {
       return NextResponse.json(
         { error: "Invalid passcode. Please check and try again." },
         { status: 401 }
@@ -52,7 +61,10 @@ export async function POST(
       new Date(member.validity_date) < new Date(new Date().toDateString());
     const isActive = member.status === "approved" && !isExpired;
 
-    return NextResponse.json({ member, isActive });
+    return NextResponse.json(
+      { member, isActive },
+      { headers: { "Cache-Control": "no-store" } }
+    );
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Verification failed" },
